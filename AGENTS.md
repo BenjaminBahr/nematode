@@ -9,6 +9,7 @@
 ### Git etiquette
 - The agent should never use any git features which change the working space of the commit graph. 
 - In particular, it should never use git add, git commit.
-- It should also never got pull, fetch or push.
-- It should only use git features, if at all, to identify changes being made, e.g. by using git diff.
+- It should also never git pull, fetch or push.
+- It should only use git features, if at all, to identify changes being made, e.g. by using git diff, git ls-files, git grep, etc.
 - All git changes are being decided upon and made by the user. 
+
