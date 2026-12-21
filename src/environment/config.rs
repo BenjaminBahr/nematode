@@ -12,6 +12,7 @@ pub struct Config {
     pub q_food_range: f32,
     pub p_food_spawn: f32,
     pub d_food: f32,
+    pub d_scent_min: f32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -40,6 +41,7 @@ impl Config {
                     q_food_range: 50.0,
                     p_food_spawn: 0.001,
                     d_food: 0.8,
+                    d_scent_min: 5.0,
                 },
             };
             // Save defaults to default.config
