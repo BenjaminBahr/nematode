@@ -1,4 +1,4 @@
-use crate::environment::config::Config;
+use crate::config::WorldConfig;
 use rand::rngs::ThreadRng;
 
 #[derive(Debug, Clone)]
@@ -10,13 +10,13 @@ pub struct Food {
 
 #[derive(Debug)]
 pub struct World {
-    pub config: Config,
+    pub config: WorldConfig,
     pub foods: Vec<Food>,
     pub rng: ThreadRng,
 }
 
 impl World {
-    pub fn new(config: &Config) -> Self {
+    pub fn new(config: &WorldConfig) -> Self {
         World {
             config: config.clone(),
             foods: Vec::new(),
