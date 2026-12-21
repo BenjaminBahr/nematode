@@ -1,6 +1,4 @@
-use ndarray::Array1;
 use rand::rngs::ThreadRng;
-use rand::Rng;
 
 #[derive(Debug, Clone)]
 pub struct Food {
