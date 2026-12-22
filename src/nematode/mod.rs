@@ -1,6 +1,7 @@
 use std::f32::consts::TAU;
 
 use crate::config::NematodeConfig;
+use crate::environment::scent::scent;
 use crate::environment::world::World;
 
 #[derive(Debug)]
@@ -12,6 +13,21 @@ pub struct Nematode {
     pub speed: f32,
     pub energy: f32,
     pub alive: bool,
+}
+
+/// What the nematode perceives of the world, in its own body frame. All
+/// values are dimensionless and bounded, so a brain can consume them without
+/// knowing anything about world units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sensors {
+    /// Scent along the body axis, compressed by `s_scent`.
+    pub scent_forward: f32,
+    /// Scent perpendicular to the body axis, compressed by `s_scent`.
+    pub scent_lateral: f32,
+    /// `1.0` when a food is within `r_eat`, `0.0` otherwise.
+    pub food_near: f32,
+    /// Remaining energy as a fraction of `e_max`, clamped to `[0, 1]`.
+    pub energy: f32,
 }
 
 impl Nematode {
@@ -27,14 +43,43 @@ impl Nematode {
         }
     }
 
-    /// Turn normalized motor commands (both clamped to `[-1, 1]`) into motor
-    /// state. `speed` is clamped to the forward direction, so a nematode at
-    /// rest keeps (and can still change) its heading.
+    /// Sample the world in the body frame.
+    pub fn sense(&self, world: &World) -> Sensors {
+        let scent_vector = scent(world, self.x, self.y);
+        let (sin_h, cos_h) = self.heading.sin_cos();
+        let forward = scent_vector[0] * cos_h + scent_vector[1] * sin_h;
+        let lateral = -scent_vector[0] * sin_h + scent_vector[1] * cos_h;
+
+        // Compress the magnitude while keeping the direction intact:
+        // `v / (s_scent + |v|)`. Zero scent maps to zero.
+        let magnitude = (forward * forward + lateral * lateral).sqrt();
+        let factor = if magnitude > 0.0 {
+            1.0 / (self.config.s_scent + magnitude)
+        } else {
+            0.0
+        };
+
+        Sensors {
+            scent_forward: forward * factor,
+            scent_lateral: lateral * factor,
+            food_near: if self.nearest_food_in_reach(world).is_some() {
+                1.0
+            } else {
+                0.0
+            },
+            energy: (self.energy / self.config.e_max).clamp(0.0, 1.0),
+        }
+    }
+
+    /// Turn normalized motor commands into motor state. `turn` is clamped to
+    /// `[-1, 1]` and applied as a rate; `speed` is clamped to `[0, 1]` and
+    /// applied as a level. A nematode at rest keeps (and can still change) its
+    /// heading.
     pub fn apply_control(&mut self, turn: f32, speed: f32) {
         let turn = turn.clamp(-1.0, 1.0);
-        let speed = speed.clamp(-1.0, 1.0);
+        let speed = speed.clamp(0.0, 1.0);
         self.heading = (self.heading + turn * self.config.w_max).rem_euclid(TAU);
-        self.speed = (speed * self.config.v_max).max(0.0);
+        self.speed = speed * self.config.v_max;
     }
 
     /// Move along the current heading.
@@ -50,9 +95,8 @@ impl Nematode {
         self.y = self.y.clamp(world.config.y_min, world.config.y_max);
     }
 
-    /// Take up to `q_eat_rate` from the nearest food within `r_eat`. A food
-    /// that is not drained completely is left to `decay_food`.
-    pub fn eat(&mut self, world: &mut World) {
+    /// Index of the nearest food within `r_eat`, if any.
+    fn nearest_food_in_reach(&self, world: &World) -> Option<usize> {
         let r_eat = self.config.r_eat;
         let mut nearest: Option<(usize, f32)> = None;
         for (i, food) in world.foods.iter().enumerate() {
@@ -65,8 +109,13 @@ impl Nematode {
                 nearest = Some((i, d2));
             }
         }
+        nearest.map(|(i, _)| i)
+    }
 
-        let Some((i, _)) = nearest else {
+    /// Take up to `q_eat_rate` from the nearest food within `r_eat`. A food
+    /// that is not drained completely is left to `decay_food`.
+    pub fn eat(&mut self, world: &mut World) {
+        let Some(i) = self.nearest_food_in_reach(world) else {
             return;
         };
 
@@ -108,6 +157,7 @@ mod tests {
             d_speed: 1.5,
             v_max: 4.0,
             w_max: 0.1,
+            s_scent: 5.0,
         }
     }
 
@@ -148,6 +198,140 @@ mod tests {
 
         assert_eq!(nematode.config.v_max, 4.0);
         assert_eq!(nematode.config.r_eat, 5.0);
+    }
+
+    #[test]
+    fn senses_food_ahead() {
+        let mut world = world();
+        world.foods.push(Food {
+            x: 60.0,
+            y: 50.0,
+            amount: 100.0,
+        });
+        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        let sensors = nematode.sense(&world);
+
+        // raw scent 100 / 10 = 10, compressed by 10 / (5 + 10)
+        assert!(close(sensors.scent_forward, 10.0 / 15.0), "{sensors:?}");
+        assert!(close(sensors.scent_lateral, 0.0), "{sensors:?}");
+        assert_eq!(sensors.food_near, 0.0); // 10 px away, r_eat is 5
+    }
+
+    #[test]
+    fn scent_is_rotated_into_the_body_frame() {
+        let mut world = world();
+        world.foods.push(Food {
+            x: 60.0,
+            y: 50.0,
+            amount: 100.0,
+        });
+        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        nematode.heading = PI / 2.0;
+
+        let sensors = nematode.sense(&world);
+
+        // food is to the right of a nematode facing +y
+        assert!(close(sensors.scent_forward, 0.0), "{sensors:?}");
+        assert!(close(sensors.scent_lateral, -10.0 / 15.0), "{sensors:?}");
+    }
+
+    #[test]
+    fn no_scent_is_zero() {
+        let world = world();
+        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        let sensors = nematode.sense(&world);
+
+        assert_eq!(sensors.scent_forward, 0.0);
+        assert_eq!(sensors.scent_lateral, 0.0);
+        assert_eq!(sensors.food_near, 0.0);
+    }
+
+    #[test]
+    fn scent_input_is_bounded() {
+        let mut world = world();
+        for _ in 0..10 {
+            world.foods.push(Food {
+                x: 51.0,
+                y: 50.0,
+                amount: 100.0,
+            });
+        }
+        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        let sensors = nematode.sense(&world);
+
+        assert!(sensors.scent_forward < 1.0, "{sensors:?}");
+        assert!(sensors.scent_forward > 0.0, "{sensors:?}");
+        assert!(sensors.scent_lateral.abs() < 0.01, "{sensors:?}");
+    }
+
+    #[test]
+    fn scent_direction_is_preserved() {
+        let mut world = world();
+        world.foods.push(Food {
+            x: 53.0,
+            y: 54.0,
+            amount: 100.0,
+        });
+        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        let sensors = nematode.sense(&world);
+
+        // direction (3, 4) normalized is (0.6, 0.8), magnitude unchanged by scaling
+        let ratio = sensors.scent_lateral / sensors.scent_forward;
+        assert!(close(ratio, 4.0 / 3.0), "{sensors:?}");
+    }
+
+    #[test]
+    fn s_scent_scales_the_input() {
+        let mut world = world();
+        world.foods.push(Food {
+            x: 60.0,
+            y: 50.0,
+            amount: 100.0,
+        });
+        let mut config = nematode_config();
+        let mut nematode = Nematode::new(&config, 50.0, 50.0);
+        assert!(close(nematode.sense(&world).scent_forward, 10.0 / 15.0));
+
+        config.s_scent = 15.0;
+        nematode.config.s_scent = 15.0;
+
+        assert!(close(nematode.sense(&world).scent_forward, 10.0 / 25.0));
+    }
+
+    #[test]
+    fn food_near_uses_r_eat() {
+        for (distance, expected) in [(4.0, 1.0), (5.0, 1.0), (5.5, 0.0)] {
+            let mut world = world();
+            world.foods.push(Food {
+                x: 50.0 + distance,
+                y: 50.0,
+                amount: 100.0,
+            });
+            let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+            let sensors = nematode.sense(&world);
+
+            assert_eq!(sensors.food_near, expected, "distance {distance}");
+        }
+    }
+
+    #[test]
+    fn energy_is_a_clamped_fraction() {
+        let world = world();
+        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        nematode.energy = 50.0;
+        assert!(close(nematode.sense(&world).energy, 50.0 / 150.0));
+
+        nematode.energy = 200.0;
+        assert_eq!(nematode.sense(&world).energy, 1.0);
+
+        nematode.energy = -10.0;
+        assert_eq!(nematode.sense(&world).energy, 0.0);
     }
 
     #[test]

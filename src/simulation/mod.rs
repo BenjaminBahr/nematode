@@ -66,6 +66,7 @@ mod tests {
             d_speed: 1.5,
             v_max: 4.0,
             w_max: 0.1,
+            s_scent: 5.0,
         }
     }
 
