@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,13 +21,13 @@ impl Default for WorldConfig {
     fn default() -> Self {
         WorldConfig {
             x_min: 0.0,
-            x_max: 1600.0,
+            x_max: 400.0,
             y_min: 0.0,
-            y_max: 1080.0,
+            y_max: 400.0,
             q_food_base: 100.0,
             q_food_range: 50.0,
-            p_food_spawn: 0.001,
-            d_food: 0.8,
+            p_food_spawn: 0.05,
+            d_food: 0.99,
             d_scent_min: 5.0,
         }
     }
@@ -53,7 +53,7 @@ impl Default for NematodeConfig {
         NematodeConfig {
             r_eat: 5.0,
             q_eat_rate: 20.0,
-            e_start: 500.0,
+            e_start: 100.0,
             e_max: 1000.0,
             e_basal: 0.1,
             c_speed: 0.05,
@@ -85,25 +85,56 @@ impl Default for BrainConfig {
 #[serde(deny_unknown_fields)]
 pub struct SimulationConfig {
     pub w_init: f32,
+    pub max_ticks: u64,
     pub seed: u64,
 }
 
 impl Default for SimulationConfig {
     fn default() -> Self {
         SimulationConfig {
-            w_init: 0.2,
+            w_init: 0.5,
+            max_ticks: 4000,
             seed: 0,
         }
     }
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EvolutionConfig {
+    pub population: usize,
+    pub n_elite: usize,
+    pub n_fresh: usize,
+    pub w_mut: f32,
+    pub threads: usize,
+    pub record_every: u64,
+    pub record_top: usize,
+    pub log_path: PathBuf,
+}
+
+impl Default for EvolutionConfig {
+    fn default() -> Self {
+        EvolutionConfig {
+            population: 10_000,
+            n_elite: 10,
+            n_fresh: 1_000,
+            w_mut: 0.02,
+            threads: 0,
+            record_every: 3,
+            record_top: 10,
+            log_path: PathBuf::from("records/evolution.log"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigFile {
     pub world: WorldConfig,
     pub nematode: NematodeConfig,
     pub brain: BrainConfig,
     pub simulation: SimulationConfig,
+    pub evolution: EvolutionConfig,
 }
 
 #[derive(Debug)]

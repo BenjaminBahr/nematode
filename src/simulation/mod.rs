@@ -11,15 +11,23 @@ use crate::nematode::Nematode;
 pub struct Simulation {
     pub world: World,
     pub nematode: Nematode,
-    pub rng: StdRng,
+}
+
+/// Outcome of one bounded run, used for selection and for the human-readable
+/// record.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct RunReport {
+    pub age: u64,
+    pub energy_gained: f32,
+    pub final_energy: f32,
+    pub distance: f32,
+    pub moving_ticks: u64,
+    pub alive: bool,
 }
 
 impl Simulation {
+    /// A single run with a random brain generated from the simulation seed.
     pub fn new(config: &ConfigFile) -> Self {
-        let world = World::new_seeded(&config.world, config.simulation.seed);
-        let x = (config.world.x_min + config.world.x_max) / 2.0;
-        let y = (config.world.y_min + config.world.y_max) / 2.0;
-
         // The brain gets its own stream so that weight noise is independent of
         // the world's food sequence.
         let mut rng = StdRng::seed_from_u64(config.simulation.seed.wrapping_add(1));
@@ -29,20 +37,29 @@ impl Simulation {
             &mut rng,
         );
 
+        Self::with_brain(config, brain, config.simulation.seed)
+    }
+
+    /// A run around a supplied genome. The caller chooses the world seed, so
+    /// many individuals can be compared in identical worlds.
+    pub fn with_brain(config: &ConfigFile, brain: Brain, world_seed: u64) -> Self {
+        let world = World::new_seeded(&config.world, world_seed);
+        let x = (config.world.x_min + config.world.x_max) / 2.0;
+        let y = (config.world.y_min + config.world.y_max) / 2.0;
+
         Simulation {
             world,
             nematode: Nematode::new(&config.nematode, brain, x, y),
-            rng,
         }
     }
 
     /// One tick, in a fixed order: existing food decays, new food appears, the
     /// nematode senses, its brain decides, and the body moves, eats and spends
     /// energy. Food spawned this tick is at full amount and is only decayed
-    /// from the next tick on.
-    pub fn step(&mut self) {
+    /// from the next tick on. Returns the energy absorbed from food this tick.
+    pub fn step(&mut self) -> f32 {
         if !self.nematode.alive {
-            return;
+            return 0.0;
         }
 
         decay_food(&mut self.world);
@@ -54,8 +71,41 @@ impl Simulation {
         self.nematode.apply_control(turn, speed);
         self.nematode.integrate();
         self.nematode.clamp_to_world(&self.world);
-        self.nematode.eat(&mut self.world);
+        let gained = self.nematode.eat(&mut self.world);
         self.nematode.drain_energy();
+        gained
+    }
+
+    /// Advance until the nematode dies or `max_ticks` ticks have been run.
+    pub fn run(&mut self, max_ticks: u64) -> RunReport {
+        let mut age = 0;
+        let mut energy_gained = 0.0;
+        let mut distance = 0.0;
+        let mut moving_ticks = 0;
+
+        while self.nematode.alive && age < max_ticks {
+            let x = self.nematode.x;
+            let y = self.nematode.y;
+
+            energy_gained += self.step();
+
+            let dx = self.nematode.x - x;
+            let dy = self.nematode.y - y;
+            distance += (dx * dx + dy * dy).sqrt();
+            if self.nematode.speed > 0.0 {
+                moving_ticks += 1;
+            }
+            age += 1;
+        }
+
+        RunReport {
+            age,
+            energy_gained,
+            final_energy: self.nematode.energy,
+            distance,
+            moving_ticks,
+            alive: self.nematode.alive,
+        }
     }
 }
 
@@ -64,7 +114,6 @@ mod tests {
     use super::*;
     use crate::config::{BrainConfig, NematodeConfig, WorldConfig};
     use crate::environment::world::{Food, World};
-    use rand::SeedableRng;
 
     fn world_config() -> WorldConfig {
         WorldConfig {
@@ -109,7 +158,6 @@ mod tests {
         Simulation {
             world: World::new_seeded(world_config, seed),
             nematode: Nematode::new(nematode_config, brain, x, y),
-            rng: StdRng::seed_from_u64(seed),
         }
     }
 
@@ -300,6 +348,68 @@ mod tests {
             close(sim.nematode.energy, 99.0),
             "energy {}",
             sim.nematode.energy
+        );
+    }
+
+    #[test]
+    fn run_stops_at_death_or_cap() {
+        // given a nematode that starves after five ticks
+        let nematode_config = NematodeConfig {
+            e_start: 2.5,
+            e_basal: 0.5,
+            ..nematode_config()
+        };
+
+        // when
+        let mut to_death = sim(&world_config(), &nematode_config, 1, 50.0, 50.0, 0.0);
+        let dead = to_death.run(100);
+        let mut to_cap = sim(&world_config(), &nematode_config, 1, 50.0, 50.0, 0.0);
+        let capped = to_cap.run(3);
+
+        // then
+        assert_eq!((dead.age, dead.alive), (5, false));
+        assert_eq!((capped.age, capped.alive), (3, true));
+    }
+
+    #[test]
+    fn run_reports_distance_and_moving_time() {
+        // given a nematode driving forward for ten ticks
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 1.0);
+
+        // when
+        let report = sim.run(10);
+
+        // then
+        assert_eq!(report.moving_ticks, 10);
+        assert!(close(report.distance, 40.0), "distance {}", report.distance);
+        assert!(
+            close(report.final_energy, 95.0),
+            "energy {}",
+            report.final_energy
+        );
+    }
+
+    #[test]
+    fn run_reports_absorbed_energy() {
+        // given a food under the nematode
+        let mut world = World::new_seeded(&world_config(), 1);
+        world.foods.push(Food {
+            x: 50.0,
+            y: 50.0,
+            amount: 50.0,
+        });
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
+        sim.world = world;
+
+        // when
+        let report = sim.run(1);
+
+        // then
+        assert!(close(report.energy_gained, 20.0), "{report:?}");
+        assert!(
+            close(report.final_energy, 119.9),
+            "energy {}",
+            report.final_energy
         );
     }
 }

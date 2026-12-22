@@ -115,11 +115,12 @@ impl Nematode {
         nearest.map(|(i, _)| i)
     }
 
-    /// Take up to `q_eat_rate` from the nearest food within `r_eat`. A food
-    /// that is not drained completely is left to `decay_food`.
-    pub fn eat(&mut self, world: &mut World) {
+    /// Take up to `q_eat_rate` from the nearest food within `r_eat` and return
+    /// the energy actually absorbed. A food that is not drained completely is
+    /// left to `decay_food`; eating at `e_max` absorbs nothing.
+    pub fn eat(&mut self, world: &mut World) -> f32 {
         let Some(i) = self.nearest_food_in_reach(world) else {
-            return;
+            return 0.0;
         };
 
         let taken = world.foods[i].amount.min(self.config.q_eat_rate);
@@ -127,7 +128,9 @@ impl Nematode {
         if world.foods[i].amount <= 0.0 {
             world.foods.remove(i);
         }
+        let before = self.energy;
         self.energy = (self.energy + taken).min(self.config.e_max);
+        self.energy - before
     }
 
     /// Spend energy for one tick. The drain is charged on the commanded speed,
