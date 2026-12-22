@@ -2,12 +2,10 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
-
 use crate::brain::Brain;
 use crate::config::ConfigFile;
 
-use super::GenerationReport;
+use super::{Checkpoint, GenerationReport};
 
 /// Append-only, human-readable record of an evolutionary run.
 pub struct Recorder {
@@ -15,24 +13,6 @@ pub struct Recorder {
     run_seed: u64,
     run_index: u64,
     genome_dir: PathBuf,
-}
-
-#[derive(Serialize)]
-struct GenomeFile {
-    run_index: u64,
-    run_seed: u64,
-    generation: u64,
-    world_seed: u64,
-    age: u64,
-    energy_gained: f32,
-    final_energy: f32,
-    distance: f32,
-    moving_ticks: u64,
-    alive: bool,
-    n_neurons: usize,
-    h_max: f32,
-    weights: Vec<Vec<f32>>,
-    bias: Vec<f32>,
 }
 
 impl Recorder {
@@ -163,7 +143,7 @@ impl Recorder {
         fs::create_dir_all(&self.genome_dir)?;
 
         let weights = brain.weights.outer_iter().map(|row| row.to_vec()).collect();
-        let genome = GenomeFile {
+        let checkpoint = Checkpoint {
             run_index: self.run_index,
             run_seed: self.run_seed,
             generation: report.best_ever_generation,
@@ -179,7 +159,7 @@ impl Recorder {
             weights,
             bias: brain.bias.to_vec(),
         };
-        let text = toml::to_string_pretty(&genome).map_err(io::Error::other)?;
+        let text = toml::to_string_pretty(&checkpoint).map_err(io::Error::other)?;
         let header = "\
 # Nematode genome checkpoint
 # weights rows: internal neurons, turn, speed

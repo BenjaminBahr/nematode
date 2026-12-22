@@ -4,7 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+macroquad = { version = "0.4.16", optional = true }
 ndarray = "0.17.2"
 rand = "0.10.2"
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.1.4"
+
+[features]
+viewer = ["dep:macroquad"]
+
+[[bin]]
+name = "viewer"
+path = "src/bin/viewer.rs"
+required-features = ["viewer"]

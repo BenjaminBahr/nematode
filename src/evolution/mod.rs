@@ -1,5 +1,7 @@
+mod checkpoint;
 mod record;
 
+pub use checkpoint::{Checkpoint, CheckpointError};
 pub use record::Recorder;
 
 use rand::SeedableRng;

@@ -1,0 +1,131 @@
+# Nematode evolution log
+# Selection: age, then energy gained.
+# age: ticks survived; gained: energy absorbed; final E: energy at end;
+# distance: actual path length; moving: fraction of ticks with speed > 0.
+
+## run 0 — seed 0
+world 400x400, p_food_spawn=0.05, d_food=0.99
+nematode e_start=100, e_basal=0.1, v_max=4, w_max=0.1
+brain n_neurons=20, h_max=0.5
+evolution population=10000, n_elite=10, n_fresh=1000, w_init=0.5, w_mut=0.02
+max_ticks=4000
+
+## generation 0 — world seed 0
+max age 4000 (cap) · mean 833 · at cap 25 (0.2%) · best gained 1025.3
+all-time best: generation 0 (world seed 0), age 4000 (cap), gained 1025.3, final E 400.8
+genome checkpoint: records/genomes/best_run0_seed0_gen0000.toml
+
+Best: reached the cap at 4000 ticks; gained 1025.3 energy, ended with 400.8, travelled 4436.1 units, moving 75% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1025.3 | 400.8 | 4436.1 | 75% | cap |
+| 2 | 4000 | 826.2 | 396.6 | 2222.6 | 59% | cap |
+| 3 | 4000 | 743.5 | 159.0 | 4700.0 | 94% | cap |
+| 4 | 4000 | 583.6 | 226.3 | 1311.6 | 62% | cap |
+| 5 | 4000 | 573.3 | 182.5 | 2125.4 | 93% | cap |
+| 6 | 4000 | 566.0 | 65.6 | 2879.6 | 52% | cap |
+| 7 | 4000 | 554.5 | 215.9 | 766.5 | 29% | cap |
+| 8 | 4000 | 554.1 | 91.2 | 2969.3 | 86% | cap |
+| 9 | 4000 | 514.8 | 2.7 | 3082.5 | 57% | cap |
+| 10 | 4000 | 501.1 | 90.4 | 2494.2 | 96% | cap |
+
+## generation 1 — world seed 1
+max age 4000 (cap) · mean 2055 · at cap 2349 (23.5%) · best gained 1304.6
+all-time best: generation 1 (world seed 1), age 4000 (cap), gained 1304.6, final E 614.8
+genome checkpoint: records/genomes/best_run0_seed0_gen0001.toml
+
+Best: reached the cap at 4000 ticks; gained 1304.6 energy, ended with 614.8, travelled 5235.4 units, moving 81% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1304.6 | 614.8 | 5235.4 | 81% | cap |
+| 2 | 4000 | 1295.9 | 599.7 | 5252.5 | 81% | cap |
+| 3 | 4000 | 1268.4 | 542.5 | 5373.6 | 80% | cap |
+| 4 | 4000 | 1263.1 | 554.9 | 5224.9 | 77% | cap |
+| 5 | 4000 | 1243.1 | 524.8 | 5386.5 | 80% | cap |
+| 6 | 4000 | 1241.9 | 569.8 | 4991.9 | 76% | cap |
+| 7 | 4000 | 1238.0 | 493.6 | 6355.1 | 97% | cap |
+| 8 | 4000 | 1233.2 | 553.4 | 5061.3 | 79% | cap |
+| 9 | 4000 | 1195.9 | 550.9 | 4700.7 | 78% | cap |
+| 10 | 4000 | 1192.7 | 572.4 | 4397.6 | 75% | cap |
+
+## generation 2 — world seed 2
+max age 4000 (cap) · mean 2947 · at cap 5678 (56.8%) · best gained 1457.5
+all-time best: generation 2 (world seed 2), age 4000 (cap), gained 1457.5, final E 764.2
+genome checkpoint: records/genomes/best_run0_seed0_gen0002.toml
+
+Best: reached the cap at 4000 ticks; gained 1457.5 energy, ended with 764.2, travelled 5322.4 units, moving 86% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1457.5 | 764.2 | 5322.4 | 86% | cap |
+| 2 | 4000 | 1449.0 | 708.5 | 5730.8 | 81% | cap |
+| 3 | 4000 | 1419.6 | 747.7 | 4846.4 | 73% | cap |
+| 4 | 4000 | 1408.9 | 688.7 | 5446.5 | 77% | cap |
+| 5 | 4000 | 1368.9 | 681.7 | 5022.0 | 73% | cap |
+| 6 | 4000 | 1366.7 | 627.6 | 5644.4 | 84% | cap |
+| 7 | 4000 | 1363.1 | 594.5 | 5864.4 | 82% | cap |
+| 8 | 4000 | 1360.6 | 679.2 | 5029.6 | 78% | cap |
+| 9 | 4000 | 1351.6 | 553.3 | 6287.0 | 85% | cap |
+| 10 | 4000 | 1348.3 | 617.0 | 5639.3 | 80% | cap |
+
+## generation 3 — world seed 3
+max age 4000 (cap) · mean 3000 · at cap 6106 (61.1%) · best gained 1417.3
+all-time best: generation 2 (world seed 2), age 4000 (cap), gained 1457.5, final E 764.2
+
+Best: reached the cap at 4000 ticks; gained 1417.3 energy, ended with 663.2, travelled 5799.4 units, moving 83% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1417.3 | 663.2 | 5799.4 | 83% | cap |
+| 2 | 4000 | 1402.3 | 731.0 | 4954.9 | 79% | cap |
+| 3 | 4000 | 1394.6 | 704.6 | 5202.9 | 81% | cap |
+| 4 | 4000 | 1362.9 | 710.4 | 4573.9 | 74% | cap |
+| 5 | 4000 | 1362.8 | 694.4 | 5025.9 | 81% | cap |
+| 6 | 4000 | 1354.2 | 645.0 | 5300.9 | 76% | cap |
+| 7 | 4000 | 1352.0 | 683.9 | 4855.0 | 77% | cap |
+| 8 | 4000 | 1349.4 | 634.8 | 5458.7 | 84% | cap |
+| 9 | 4000 | 1344.3 | 639.7 | 5433.7 | 82% | cap |
+| 10 | 4000 | 1342.0 | 604.4 | 5659.6 | 81% | cap |
+
+## generation 4 — world seed 4
+max age 4000 (cap) · mean 2581 · at cap 4294 (42.9%) · best gained 1501.2
+all-time best: generation 4 (world seed 4), age 4000 (cap), gained 1501.2, final E 827.9
+genome checkpoint: records/genomes/best_run0_seed0_gen0004.toml
+
+Best: reached the cap at 4000 ticks; gained 1501.2 energy, ended with 827.9, travelled 5126.5 units, moving 83% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1501.2 | 827.9 | 5126.5 | 83% | cap |
+| 2 | 4000 | 1438.6 | 703.1 | 5696.7 | 81% | cap |
+| 3 | 4000 | 1431.1 | 766.4 | 4947.5 | 81% | cap |
+| 4 | 4000 | 1414.0 | 643.3 | 5880.9 | 79% | cap |
+| 5 | 4000 | 1408.5 | 632.2 | 5930.6 | 84% | cap |
+| 6 | 4000 | 1396.2 | 668.2 | 5604.2 | 82% | cap |
+| 7 | 4000 | 1393.8 | 694.5 | 5290.9 | 81% | cap |
+| 8 | 4000 | 1392.2 | 641.3 | 5489.7 | 81% | cap |
+| 9 | 4000 | 1390.1 | 704.5 | 5049.1 | 84% | cap |
+| 10 | 4000 | 1389.6 | 680.0 | 5345.4 | 76% | cap |
+
+## generation 5 — world seed 5
+max age 4000 (cap) · mean 3555 · at cap 8207 (82.1%) · best gained 1546.4
+all-time best: generation 5 (world seed 5), age 4000 (cap), gained 1546.4, final E 807.4
+genome checkpoint: records/genomes/best_run0_seed0_gen0005.toml
+
+Best: reached the cap at 4000 ticks; gained 1546.4 energy, ended with 807.4, travelled 5691.3 units, moving 82% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4000 | 1546.4 | 807.4 | 5691.3 | 82% | cap |
+| 2 | 4000 | 1533.0 | 791.9 | 5593.0 | 81% | cap |
+| 3 | 4000 | 1513.7 | 721.2 | 6075.0 | 85% | cap |
+| 4 | 4000 | 1509.1 | 755.3 | 5592.8 | 82% | cap |
+| 5 | 4000 | 1505.8 | 734.5 | 5961.7 | 85% | cap |
+| 6 | 4000 | 1503.5 | 784.5 | 5544.4 | 82% | cap |
+| 7 | 4000 | 1502.9 | 773.9 | 5463.3 | 81% | cap |
+| 8 | 4000 | 1502.7 | 804.0 | 5248.1 | 79% | cap |
+| 9 | 4000 | 1501.2 | 719.9 | 6131.0 | 86% | cap |
+| 10 | 4000 | 1486.5 | 687.6 | 6394.0 | 86% | cap |
+

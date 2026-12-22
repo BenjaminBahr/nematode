@@ -1,14 +1,7 @@
-mod brain;
-mod config;
-mod environment;
-mod evolution;
-mod nematode;
-mod simulation;
-
 use std::time::Instant;
 
-use crate::config::ConfigFile;
-use crate::evolution::{Evolution, GenerationReport, Recorder};
+use nematode::config::ConfigFile;
+use nematode::evolution::{Evolution, GenerationReport, Recorder};
 
 fn main() {
     let config = ConfigFile::load();
