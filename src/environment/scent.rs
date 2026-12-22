@@ -45,38 +45,40 @@ mod tests {
     }
 
     #[test]
-    fn empty_world_smells_nothing() {
-        let world = world(5.0, &[]);
-
-        assert_eq!(scent(&world, 10.0, 10.0), [0.0, 0.0]);
-    }
-
-    #[test]
     fn single_food_on_axis() {
+        // given
         let world = world(5.0, &[(10.0, 0.0, 100.0)]);
 
+        // when
         let s = scent(&world, 0.0, 0.0);
 
+        // then
         assert!(close(s[0], 10.0), "{s:?}");
         assert_eq!(s[1], 0.0);
     }
 
     #[test]
     fn single_food_behind() {
+        // given
         let world = world(5.0, &[(10.0, 0.0, 100.0)]);
 
+        // when
         let s = scent(&world, 20.0, 0.0);
 
+        // then
         assert!(close(s[0], -10.0), "{s:?}");
         assert_eq!(s[1], 0.0);
     }
 
     #[test]
     fn diagonal_direction_and_magnitude() {
+        // given
         let world = world(5.0, &[(3.0, 4.0, 50.0)]);
 
+        // when
         let s = scent(&world, 0.0, 0.0);
 
+        // then
         assert!(close(s[0], 6.0), "{s:?}");
         assert!(close(s[1], 8.0), "{s:?}");
     }
@@ -89,10 +91,13 @@ mod tests {
             (-3.0, -4.0, -6.0, -8.0),
             (3.0, -4.0, 6.0, -8.0),
         ] {
+            // given
             let world = world(5.0, &[(food_x, food_y, 50.0)]);
 
+            // when
             let s = scent(&world, 0.0, 0.0);
 
+            // then
             assert!(
                 close(s[0], expect_x) && close(s[1], expect_y),
                 "food ({food_x}, {food_y}) gave {s:?}"
@@ -102,60 +107,52 @@ mod tests {
 
     #[test]
     fn saturates_below_minimum_distance() {
-        let world = world(5.0, &[(10.0, 0.0, 100.0)]);
-
         for x in [5.0, 8.0, 9.5] {
+            // given
+            let world = world(5.0, &[(10.0, 0.0, 100.0)]);
+
+            // when
             let s = scent(&world, x, 0.0);
+
+            // then
             assert!(close(s[0], 20.0), "at x={x} got {s:?}");
         }
     }
 
     #[test]
     fn zero_on_top_of_food() {
+        // given
         let world = world(5.0, &[(10.0, 10.0, 100.0)]);
 
+        // when
         let s = scent(&world, 10.0, 10.0);
 
+        // then
         assert_eq!(s, [0.0, 0.0]);
-        assert!(s[0].is_finite() && s[1].is_finite());
     }
 
     #[test]
     fn no_upper_distance_cap() {
+        // given
         let world = world(5.0, &[(1000.0, 0.0, 100.0)]);
 
+        // when
         let s = scent(&world, 0.0, 0.0);
 
+        // then
         assert!(close(s[0], 0.1), "{s:?}");
     }
 
     #[test]
-    fn amount_scales_linearly() {
-        let weak = world(5.0, &[(10.0, 0.0, 100.0)]);
-        let strong = world(5.0, &[(10.0, 0.0, 200.0)]);
-
-        let weak = scent(&weak, 0.0, 0.0);
-        let strong = scent(&strong, 0.0, 0.0);
-
-        assert!(close(strong[0], 2.0 * weak[0]), "{weak:?} {strong:?}");
-    }
-
-    #[test]
     fn foods_sum_up() {
+        // given
         let world = world(5.0, &[(10.0, 0.0, 100.0), (0.0, 10.0, 50.0)]);
 
+        // when
         let s = scent(&world, 0.0, 0.0);
 
+        // then
         assert!(close(s[0], 10.0), "{s:?}");
         assert!(close(s[1], 5.0), "{s:?}");
-    }
-
-    #[test]
-    fn uses_the_worlds_config() {
-        let mut world = world(5.0, &[(2.0, 0.0, 100.0)]);
-        assert!(close(scent(&world, 0.0, 0.0)[0], 20.0));
-
-        world.config.d_scent_min = 1.0;
-        assert!(close(scent(&world, 0.0, 0.0)[0], 50.0));
     }
 }

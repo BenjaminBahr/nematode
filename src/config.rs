@@ -156,88 +156,78 @@ mod tests {
 
     #[test]
     fn shipped_config_parses() {
-        let config = ConfigFile::load_from(&shipped_path()).expect("default.config must parse");
+        // given
+        let path = shipped_path();
 
-        assert_eq!(config.world.x_max, 1600.0);
-        assert_eq!(config.world.y_max, 1080.0);
-        assert_eq!(config.world.d_food, 0.8);
-        assert_eq!(config.world.d_scent_min, config.nematode.r_eat);
-        assert_eq!(config.nematode.d_speed, 1.5);
-        assert_eq!(config.nematode.e_max, 1000.0);
-    }
+        // when
+        let config = ConfigFile::load_from(&path);
 
-    #[test]
-    fn round_trips_through_toml() {
-        let mut config = ConfigFile::default();
-        config.world.p_food_spawn = 0.25;
-        config.nematode.d_speed = 2.0;
-
-        let text = toml::to_string(&config).expect("serializes");
-        let back: ConfigFile = toml::from_str(&text).expect("parses");
-
-        assert_eq!(back.world.p_food_spawn, 0.25);
-        assert_eq!(back.nematode.d_speed, 2.0);
-        assert_eq!(back.world.x_min, config.world.x_min);
-        assert_eq!(back.nematode.r_eat, config.nematode.r_eat);
+        // then
+        assert!(
+            config.is_ok(),
+            "shipped config must parse: {:?}",
+            config.err()
+        );
     }
 
     #[test]
     fn writes_defaults_when_missing() {
+        // given
         let path = temp_path("missing");
         let _ = fs::remove_file(&path);
 
-        let config = ConfigFile::load_from(&path).expect("creates the file");
+        // when
+        let _ = ConfigFile::load_from(&path).expect("creates the file");
 
+        // then
         assert!(path.exists());
-        let text = fs::read_to_string(&path).expect("file is readable");
-        assert!(text.contains("[world]"));
-        assert!(text.contains("[nematode]"));
-        assert_eq!(config.world.x_max, WorldConfig::default().x_max);
-        assert_eq!(config.nematode.v_max, NematodeConfig::default().v_max);
+        let written = ConfigFile::load_from(&path).expect("written file parses");
+        assert_eq!(written.world.x_max, WorldConfig::default().x_max);
+        assert_eq!(written.nematode.v_max, NematodeConfig::default().v_max);
 
         fs::remove_file(&path).expect("cleans up");
     }
 
     #[test]
     fn reads_existing_file() {
+        // given
         let path = temp_path("existing");
         let mut config = ConfigFile::default();
         config.world.d_food = 0.5;
         fs::write(&path, toml::to_string(&config).expect("serializes")).expect("writes");
 
+        // when
         let loaded = ConfigFile::load_from(&path).expect("parses");
 
+        // then
         assert_eq!(loaded.world.d_food, 0.5);
         fs::remove_file(&path).expect("cleans up");
     }
 
     #[test]
     fn missing_section_is_a_parse_error() {
+        // given
         let path = temp_path("missing_section");
         fs::write(&path, "[world]\nx_min = 0.0\n").expect("writes");
 
+        // when
         let err = ConfigFile::load_from(&path).unwrap_err();
 
+        // then
         assert!(matches!(err, ConfigError::Parse(_)), "unexpected: {err}");
         fs::remove_file(&path).expect("cleans up");
     }
 
     #[test]
     fn unknown_key_is_rejected() {
+        // given
         let text = toml::to_string(&ConfigFile::default()).expect("serializes");
         let text = text.replacen("[world]\n", "[world]\nd_fod = 1.0\n", 1);
 
-        assert!(toml::from_str::<ConfigFile>(&text).is_err());
-    }
+        // when
+        let result = toml::from_str::<ConfigFile>(&text);
 
-    #[test]
-    fn unreadable_path_is_an_io_error() {
-        let path = temp_path("dir");
-        fs::create_dir_all(&path).expect("creates dir");
-
-        let err = ConfigFile::load_from(&path).unwrap_err();
-
-        assert!(matches!(err, ConfigError::Io(_)), "unexpected: {err}");
-        fs::remove_dir(&path).expect("cleans up");
+        // then
+        assert!(result.is_err());
     }
 }

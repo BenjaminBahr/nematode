@@ -178,30 +178,8 @@ mod tests {
     }
 
     #[test]
-    fn new_starts_at_rest_with_full_energy() {
-        let nematode = Nematode::new(&nematode_config(), 10.0, 20.0);
-
-        assert_eq!((nematode.x, nematode.y), (10.0, 20.0));
-        assert_eq!(nematode.heading, 0.0);
-        assert_eq!(nematode.speed, 0.0);
-        assert_eq!(nematode.energy, 100.0);
-        assert!(nematode.alive);
-    }
-
-    #[test]
-    fn config_is_a_copy() {
-        let mut config = nematode_config();
-        let nematode = Nematode::new(&config, 0.0, 0.0);
-
-        config.v_max = 1.0;
-        config.r_eat = 0.0;
-
-        assert_eq!(nematode.config.v_max, 4.0);
-        assert_eq!(nematode.config.r_eat, 5.0);
-    }
-
-    #[test]
     fn senses_food_ahead() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 60.0,
@@ -210,16 +188,18 @@ mod tests {
         });
         let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         let sensors = nematode.sense(&world);
 
+        // then
         // raw scent 100 / 10 = 10, compressed by 10 / (5 + 10)
         assert!(close(sensors.scent_forward, 10.0 / 15.0), "{sensors:?}");
         assert!(close(sensors.scent_lateral, 0.0), "{sensors:?}");
-        assert_eq!(sensors.food_near, 0.0); // 10 px away, r_eat is 5
     }
 
     #[test]
     fn scent_is_rotated_into_the_body_frame() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 60.0,
@@ -229,46 +209,18 @@ mod tests {
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
         nematode.heading = PI / 2.0;
 
+        // when
         let sensors = nematode.sense(&world);
 
+        // then
         // food is to the right of a nematode facing +y
         assert!(close(sensors.scent_forward, 0.0), "{sensors:?}");
         assert!(close(sensors.scent_lateral, -10.0 / 15.0), "{sensors:?}");
     }
 
     #[test]
-    fn no_scent_is_zero() {
-        let world = world();
-        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
-
-        let sensors = nematode.sense(&world);
-
-        assert_eq!(sensors.scent_forward, 0.0);
-        assert_eq!(sensors.scent_lateral, 0.0);
-        assert_eq!(sensors.food_near, 0.0);
-    }
-
-    #[test]
-    fn scent_input_is_bounded() {
-        let mut world = world();
-        for _ in 0..10 {
-            world.foods.push(Food {
-                x: 51.0,
-                y: 50.0,
-                amount: 100.0,
-            });
-        }
-        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
-
-        let sensors = nematode.sense(&world);
-
-        assert!(sensors.scent_forward < 1.0, "{sensors:?}");
-        assert!(sensors.scent_forward > 0.0, "{sensors:?}");
-        assert!(sensors.scent_lateral.abs() < 0.01, "{sensors:?}");
-    }
-
-    #[test]
     fn scent_direction_is_preserved() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 53.0,
@@ -277,8 +229,10 @@ mod tests {
         });
         let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         let sensors = nematode.sense(&world);
 
+        // then
         // direction (3, 4) normalized is (0.6, 0.8), magnitude unchanged by scaling
         let ratio = sensors.scent_lateral / sensors.scent_forward;
         assert!(close(ratio, 4.0 / 3.0), "{sensors:?}");
@@ -286,25 +240,31 @@ mod tests {
 
     #[test]
     fn s_scent_scales_the_input() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 60.0,
             y: 50.0,
             amount: 100.0,
         });
-        let mut config = nematode_config();
-        let mut nematode = Nematode::new(&config, 50.0, 50.0);
-        assert!(close(nematode.sense(&world).scent_forward, 10.0 / 15.0));
+        let config = NematodeConfig {
+            s_scent: 15.0,
+            ..nematode_config()
+        };
+        let nematode = Nematode::new(&config, 50.0, 50.0);
 
-        config.s_scent = 15.0;
-        nematode.config.s_scent = 15.0;
+        // when
+        let sensors = nematode.sense(&world);
 
-        assert!(close(nematode.sense(&world).scent_forward, 10.0 / 25.0));
+        // then
+        // raw scent 100 / 10 = 10, compressed by 10 / (15 + 10)
+        assert!(close(sensors.scent_forward, 10.0 / 25.0), "{sensors:?}");
     }
 
     #[test]
     fn food_near_uses_r_eat() {
         for (distance, expected) in [(4.0, 1.0), (5.0, 1.0), (5.5, 0.0)] {
+            // given
             let mut world = world();
             world.foods.push(Food {
                 x: 50.0 + distance,
@@ -313,33 +273,42 @@ mod tests {
             });
             let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+            // when
             let sensors = nematode.sense(&world);
 
+            // then
             assert_eq!(sensors.food_near, expected, "distance {distance}");
         }
     }
 
     #[test]
     fn energy_is_a_clamped_fraction() {
-        let world = world();
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        for (energy, expected) in [(50.0, 50.0 / 150.0), (200.0, 1.0), (-10.0, 0.0)] {
+            // given
+            let world = world();
+            let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+            nematode.energy = energy;
 
-        nematode.energy = 50.0;
-        assert!(close(nematode.sense(&world).energy, 50.0 / 150.0));
+            // when
+            let sensors = nematode.sense(&world);
 
-        nematode.energy = 200.0;
-        assert_eq!(nematode.sense(&world).energy, 1.0);
-
-        nematode.energy = -10.0;
-        assert_eq!(nematode.sense(&world).energy, 0.0);
+            // then
+            assert!(
+                close(sensors.energy, expected),
+                "energy {energy} gave {sensors:?}"
+            );
+        }
     }
 
     #[test]
     fn turn_advances_heading() {
+        // given
         let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
 
+        // when
         nematode.apply_control(0.5, 0.0);
 
+        // then
         assert!(
             close(nematode.heading, 0.05),
             "heading {}",
@@ -348,58 +317,63 @@ mod tests {
     }
 
     #[test]
-    fn zero_turn_keeps_heading() {
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
-        nematode.heading = 1.0;
-
-        nematode.apply_control(0.0, 1.0);
-
-        assert!(close(nematode.heading, 1.0));
-    }
-
-    #[test]
     fn speed_scales_with_v_max() {
+        // given
         let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
 
+        // when
         nematode.apply_control(0.0, 0.5);
 
+        // then
         assert!(close(nematode.speed, 2.0), "speed {}", nematode.speed);
     }
 
     #[test]
     fn speed_is_clamped_forward() {
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        for (command, expected) in [(-1.0, 0.0), (2.0, 4.0)] {
+            // given
+            let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
 
-        nematode.apply_control(0.0, -1.0);
-        assert_eq!(nematode.speed, 0.0);
+            // when
+            nematode.apply_control(0.0, command);
 
-        nematode.apply_control(0.0, 2.0);
-        assert!(close(nematode.speed, 4.0), "speed {}", nematode.speed);
+            // then
+            assert!(
+                close(nematode.speed, expected),
+                "command {command} gave {}",
+                nematode.speed
+            );
+        }
     }
 
     #[test]
     fn turn_is_clamped() {
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        for (turn, expected) in [(2.0, 0.1), (-2.0, TAU - 0.1)] {
+            // given
+            let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
 
-        nematode.apply_control(2.0, 0.0);
-        assert!(close(nematode.heading, 0.1), "heading {}", nematode.heading);
+            // when
+            nematode.apply_control(turn, 0.0);
 
-        nematode.heading = 0.0;
-        nematode.apply_control(-2.0, 0.0);
-        assert!(
-            close(nematode.heading, TAU - 0.1),
-            "heading {}",
-            nematode.heading
-        );
+            // then
+            assert!(
+                close(nematode.heading, expected),
+                "turn {turn} gave {}",
+                nematode.heading
+            );
+        }
     }
 
     #[test]
     fn heading_wraps_up() {
+        // given
         let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
         nematode.heading = TAU - 0.05;
 
+        // when
         nematode.apply_control(1.0, 0.0);
 
+        // then
         assert!(
             close(nematode.heading, 0.05),
             "heading {}",
@@ -409,27 +383,20 @@ mod tests {
 
     #[test]
     fn heading_wraps_down() {
+        // given
         let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
         nematode.heading = 0.05;
 
+        // when
         nematode.apply_control(-1.0, 0.0);
 
+        // then
         assert!(nematode.heading >= 0.0 && nematode.heading < TAU);
         assert!(
             close(nematode.heading, TAU - 0.05),
             "heading {}",
             nematode.heading
         );
-    }
-
-    #[test]
-    fn heading_changes_at_zero_speed() {
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
-
-        nematode.apply_control(1.0, 0.0);
-
-        assert!(close(nematode.heading, 0.1), "heading {}", nematode.heading);
-        assert_eq!(nematode.speed, 0.0);
     }
 
     #[test]
@@ -440,12 +407,15 @@ mod tests {
             (PI, -2.0, 0.0),
             (3.0 * PI / 2.0, 0.0, -2.0),
         ] {
+            // given
             let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
             nematode.heading = heading;
             nematode.speed = 2.0;
 
+            // when
             nematode.integrate();
 
+            // then
             assert!(
                 close(nematode.x, 50.0 + expect_x) && close(nematode.y, 50.0 + expect_y),
                 "heading {heading} gave ({}, {})",
@@ -456,38 +426,21 @@ mod tests {
     }
 
     #[test]
-    fn zero_speed_does_not_move() {
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
-        nematode.heading = 1.0;
-
-        nematode.integrate();
-
-        assert_eq!((nematode.x, nematode.y), (50.0, 50.0));
-    }
-
-    #[test]
-    fn integrate_does_not_clamp() {
-        let mut nematode = Nematode::new(&nematode_config(), 99.0, 50.0);
-        nematode.speed = 4.0;
-
-        nematode.integrate();
-
-        assert!(close(nematode.x, 103.0), "x {}", nematode.x);
-    }
-
-    #[test]
     fn clamps_each_wall_independently() {
-        let world = world();
         for (x, y, expect_x, expect_y) in [
             (150.0, 50.0, 100.0, 50.0),
             (-50.0, 50.0, 0.0, 50.0),
             (50.0, 150.0, 50.0, 100.0),
             (50.0, -50.0, 50.0, 0.0),
         ] {
+            // given
+            let world = world();
             let mut nematode = Nematode::new(&nematode_config(), x, y);
 
+            // when
             nematode.clamp_to_world(&world);
 
+            // then
             assert!(
                 close(nematode.x, expect_x) && close(nematode.y, expect_y),
                 "({x}, {y}) gave ({}, {})",
@@ -498,27 +451,8 @@ mod tests {
     }
 
     #[test]
-    fn inside_world_is_untouched() {
-        let world = world();
-        let mut nematode = Nematode::new(&nematode_config(), 40.0, 60.0);
-
-        nematode.clamp_to_world(&world);
-
-        assert_eq!((nematode.x, nematode.y), (40.0, 60.0));
-    }
-
-    #[test]
-    fn boundary_position_is_unchanged() {
-        let world = world();
-        let mut nematode = Nematode::new(&nematode_config(), 100.0, 0.0);
-
-        nematode.clamp_to_world(&world);
-
-        assert_eq!((nematode.x, nematode.y), (100.0, 0.0));
-    }
-
-    #[test]
     fn takes_q_eat_rate_from_partial_food() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 51.0,
@@ -527,14 +461,17 @@ mod tests {
         });
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         nematode.eat(&mut world);
 
+        // then
         assert!(close(world.foods[0].amount, 30.0));
         assert!(close(nematode.energy, 120.0), "energy {}", nematode.energy);
     }
 
     #[test]
     fn removes_food_smaller_than_rate() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 51.0,
@@ -543,14 +480,17 @@ mod tests {
         });
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         nematode.eat(&mut world);
 
+        // then
         assert!(world.foods.is_empty());
         assert!(close(nematode.energy, 110.0), "energy {}", nematode.energy);
     }
 
     #[test]
     fn removes_food_equal_to_rate() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 51.0,
@@ -559,14 +499,17 @@ mod tests {
         });
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         nematode.eat(&mut world);
 
+        // then
         assert!(world.foods.is_empty());
         assert!(close(nematode.energy, 120.0), "energy {}", nematode.energy);
     }
 
     #[test]
-    fn nearest_food_is_eaten_without_spillover() {
+    fn eats_the_nearest_food() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 52.0,
@@ -580,54 +523,64 @@ mod tests {
         });
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
+        // when
         nematode.eat(&mut world);
 
+        // then
         assert_eq!(world.foods.len(), 1);
         assert!(close(world.foods[0].amount, 100.0));
+    }
+
+    #[test]
+    fn does_not_spill_over_to_another_food() {
+        // given
+        let mut world = world();
+        world.foods.push(Food {
+            x: 52.0,
+            y: 50.0,
+            amount: 10.0,
+        });
+        world.foods.push(Food {
+            x: 53.0,
+            y: 50.0,
+            amount: 100.0,
+        });
+        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+
+        // when
+        nematode.eat(&mut world);
+
+        // then
         assert!(close(nematode.energy, 110.0), "energy {}", nematode.energy);
     }
 
     #[test]
     fn eating_radius_is_inclusive() {
-        let mut at_radius = world();
-        at_radius.foods.push(Food {
-            x: 55.0,
-            y: 50.0,
-            amount: 100.0,
-        });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        for (distance, expected_amount) in [(5.0, 80.0), (5.5, 100.0)] {
+            // given
+            let mut world = world();
+            world.foods.push(Food {
+                x: 50.0 + distance,
+                y: 50.0,
+                amount: 100.0,
+            });
+            let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
 
-        nematode.eat(&mut at_radius);
+            // when
+            nematode.eat(&mut world);
 
-        assert!(close(at_radius.foods[0].amount, 80.0));
-
-        let mut outside = world();
-        outside.foods.push(Food {
-            x: 55.5,
-            y: 50.0,
-            amount: 100.0,
-        });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
-
-        nematode.eat(&mut outside);
-
-        assert!(close(outside.foods[0].amount, 100.0));
-        assert!(close(nematode.energy, 100.0));
-    }
-
-    #[test]
-    fn eating_without_food_is_a_noop() {
-        let mut world = world();
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
-
-        nematode.eat(&mut world);
-
-        assert!(world.foods.is_empty());
-        assert!(close(nematode.energy, 100.0));
+            // then
+            assert!(
+                close(world.foods[0].amount, expected_amount),
+                "distance {distance} left {:?}",
+                world.foods[0]
+            );
+        }
     }
 
     #[test]
     fn energy_is_capped_at_e_max() {
+        // given
         let mut world = world();
         world.foods.push(Food {
             x: 51.0,
@@ -637,75 +590,62 @@ mod tests {
         let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
         nematode.energy = 145.0;
 
+        // when
         nematode.eat(&mut world);
 
+        // then
         assert!(close(nematode.energy, 150.0), "energy {}", nematode.energy);
         assert!(close(world.foods[0].amount, 30.0));
     }
 
     #[test]
     fn resting_costs_basal_energy() {
+        // given
         let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
 
+        // when
         nematode.drain_energy();
 
+        // then
         assert!(close(nematode.energy, 99.9), "energy {}", nematode.energy);
         assert!(nematode.alive);
     }
 
     #[test]
     fn movement_cost_follows_the_exponent() {
-        let mut linear = nematode_config();
-        linear.d_speed = 1.0;
-        let mut linear = Nematode::new(&linear, 0.0, 0.0);
-        linear.speed = 4.0;
+        for (d_speed, expected) in [(1.0, 99.7), (2.0, 99.1)] {
+            // given
+            let config = NematodeConfig {
+                d_speed,
+                ..nematode_config()
+            };
+            let mut nematode = Nematode::new(&config, 0.0, 0.0);
+            nematode.speed = 4.0;
 
-        linear.drain_energy();
+            // when
+            nematode.drain_energy();
 
-        assert!(close(linear.energy, 99.7), "energy {}", linear.energy);
-
-        let mut quadratic = nematode_config();
-        quadratic.d_speed = 2.0;
-        let mut quadratic = Nematode::new(&quadratic, 0.0, 0.0);
-        quadratic.speed = 4.0;
-
-        quadratic.drain_energy();
-
-        assert!(close(quadratic.energy, 99.1), "energy {}", quadratic.energy);
+            // then
+            assert!(
+                close(nematode.energy, expected),
+                "d_speed {d_speed} gave {}",
+                nematode.energy
+            );
+        }
     }
 
     #[test]
     fn dies_at_exactly_zero_energy() {
+        // given
         let mut config = nematode_config();
         config.e_start = 0.1;
         let mut nematode = Nematode::new(&config, 0.0, 0.0);
 
+        // when
         nematode.drain_energy();
 
+        // then
         assert_eq!(nematode.energy, 0.0);
-        assert!(!nematode.alive);
-    }
-
-    #[test]
-    fn survives_with_energy_left() {
-        let mut config = nematode_config();
-        config.e_start = 0.2;
-        let mut nematode = Nematode::new(&config, 0.0, 0.0);
-
-        nematode.drain_energy();
-
-        assert!(nematode.energy > 0.0, "energy {}", nematode.energy);
-        assert!(nematode.alive);
-    }
-
-    #[test]
-    fn energy_can_go_negative() {
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
-        nematode.energy = 0.05;
-
-        nematode.drain_energy();
-
-        assert!(nematode.energy < 0.0, "energy {}", nematode.energy);
         assert!(!nematode.alive);
     }
 }

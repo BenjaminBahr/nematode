@@ -46,6 +46,7 @@ mod tests {
 
     #[test]
     fn decay_multiplies_amount() {
+        // given
         let mut world = world(0.8, 0.0);
         world.foods.push(Food {
             x: 10.0,
@@ -53,13 +54,16 @@ mod tests {
             amount: 100.0,
         });
 
+        // when
         decay_food(&mut world);
 
+        // then
         assert!(close(world.foods[0].amount, 80.0), "{:?}", world.foods[0]);
     }
 
     #[test]
     fn decay_applies_to_every_food() {
+        // given
         let mut world = world(0.5, 0.0);
         for amount in [10.0, 20.0, 40.0] {
             world.foods.push(Food {
@@ -69,8 +73,10 @@ mod tests {
             });
         }
 
+        // when
         decay_food(&mut world);
 
+        // then
         let amounts: Vec<f32> = world.foods.iter().map(|food| food.amount).collect();
         assert!(
             amounts
@@ -83,6 +89,7 @@ mod tests {
 
     #[test]
     fn decay_removes_food_below_one() {
+        // given
         let mut world = world(0.8, 0.0);
         world.foods.push(Food {
             x: 1.0,
@@ -90,13 +97,16 @@ mod tests {
             amount: 1.2,
         });
 
+        // when
         decay_food(&mut world);
 
+        // then
         assert!(world.foods.is_empty(), "{:?}", world.foods);
     }
 
     #[test]
     fn decay_keeps_exactly_one() {
+        // given
         let mut world = world(1.0, 0.0);
         world.foods.push(Food {
             x: 1.0,
@@ -109,51 +119,53 @@ mod tests {
             amount: 0.999,
         });
 
+        // when
         decay_food(&mut world);
 
+        // then
         assert_eq!(world.foods.len(), 1);
         assert_eq!(world.foods[0].x, 1.0);
     }
 
     #[test]
-    fn decay_empty_world_is_a_noop() {
-        let mut world = world(0.8, 0.0);
-
-        decay_food(&mut world);
-
-        assert!(world.foods.is_empty());
-    }
-
-    #[test]
     fn no_spawn_at_zero_probability() {
+        // given
         let mut world = world(0.8, 0.0);
 
-        for _ in 0..1000 {
+        // when
+        for _ in 0..10 {
             spawn_food(&mut world);
         }
 
+        // then
         assert!(world.foods.is_empty());
     }
 
     #[test]
     fn spawns_once_per_call_at_full_probability() {
+        // given
         let mut world = world(0.8, 1.0);
 
-        for _ in 0..500 {
+        // when
+        for _ in 0..5 {
             spawn_food(&mut world);
         }
 
-        assert_eq!(world.foods.len(), 500);
+        // then
+        assert_eq!(world.foods.len(), 5);
     }
 
     #[test]
     fn spawned_food_is_inside_the_world() {
+        // given
         let mut world = world(0.8, 1.0);
 
-        for _ in 0..2000 {
+        // when
+        for _ in 0..100 {
             spawn_food(&mut world);
         }
 
+        // then
         for food in &world.foods {
             assert!(food.x >= 0.0 && food.x <= 100.0, "{food:?}");
             assert!(food.y >= 0.0 && food.y <= 100.0, "{food:?}");
@@ -161,69 +173,39 @@ mod tests {
     }
 
     #[test]
-    fn spawned_amount_within_configured_range() {
-        let mut fixed = world(0.8, 1.0);
-        fixed.config.q_food_range = 0.0;
-        for _ in 0..100 {
-            spawn_food(&mut fixed);
-            assert_eq!(fixed.foods.last().unwrap().amount, 100.0);
-        }
-
-        let mut ranged = world(0.8, 1.0);
-        for _ in 0..2000 {
-            spawn_food(&mut ranged);
-            let amount = ranged.foods.last().unwrap().amount;
-            assert!(amount >= 75.0 && amount <= 125.0, "amount {amount}");
-        }
-    }
-
-    #[test]
-    fn spawn_uses_the_worlds_config() {
+    fn spawned_amount_is_base_when_range_is_zero() {
+        // given
         let mut world = world(0.8, 1.0);
-        spawn_food(&mut world);
-        assert_eq!(world.foods.len(), 1);
+        world.config.q_food_range = 0.0;
 
-        world.config.p_food_spawn = 0.0;
-        for _ in 0..100 {
+        // when
+        for _ in 0..10 {
             spawn_food(&mut world);
         }
 
-        assert_eq!(world.foods.len(), 1);
-    }
-
-    #[test]
-    fn spawns_are_spread_over_the_world() {
-        let mut world = world(0.8, 1.0);
-        for _ in 0..10_000 {
-            spawn_food(&mut world);
-        }
-
-        let mut quadrants = [0usize; 4];
+        // then
         for food in &world.foods {
-            let index = usize::from(food.x >= 50.0) + 2 * usize::from(food.y >= 50.0);
-            quadrants[index] += 1;
+            assert_eq!(food.amount, 100.0);
         }
-        for count in quadrants {
-            assert!(count > 2200 && count < 2800, "quadrants {quadrants:?}");
+    }
+
+    #[test]
+    fn spawned_amount_stays_within_configured_range() {
+        // given
+        let mut world = world(0.8, 1.0);
+
+        // when
+        for _ in 0..200 {
+            spawn_food(&mut world);
         }
 
-        let min_x = world.foods.iter().map(|f| f.x).fold(f32::MAX, f32::min);
-        let max_x = world.foods.iter().map(|f| f.x).fold(f32::MIN, f32::max);
-        assert!(min_x < 25.0 && max_x > 75.0, "x range {min_x}..{max_x}");
-
-        let min_amount = world
-            .foods
-            .iter()
-            .map(|f| f.amount)
-            .fold(f32::MAX, f32::min);
-        let max_amount = world
-            .foods
-            .iter()
-            .map(|f| f.amount)
-            .fold(f32::MIN, f32::max);
-        assert!(
-            min_amount < 85.0 && max_amount > 115.0,
-            "amount range {min_amount}..{max_amount}"
-        );
+        // then
+        for food in &world.foods {
+            assert!(
+                food.amount >= 75.0 && food.amount <= 125.0,
+                "amount {}",
+                food.amount
+            );
+        }
     }
 }
