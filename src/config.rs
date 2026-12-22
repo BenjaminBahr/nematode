@@ -65,11 +65,45 @@ impl Default for NematodeConfig {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BrainConfig {
+    pub n_neurons: usize,
+    pub h_max: f32,
+}
+
+impl Default for BrainConfig {
+    fn default() -> Self {
+        BrainConfig {
+            n_neurons: 20,
+            h_max: 0.5,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SimulationConfig {
+    pub w_init: f32,
+    pub seed: u64,
+}
+
+impl Default for SimulationConfig {
+    fn default() -> Self {
+        SimulationConfig {
+            w_init: 0.2,
+            seed: 0,
+        }
+    }
+}
+
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigFile {
     pub world: WorldConfig,
     pub nematode: NematodeConfig,
+    pub brain: BrainConfig,
+    pub simulation: SimulationConfig,
 }
 
 #[derive(Debug)]

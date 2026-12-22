@@ -1,5 +1,6 @@
 use std::f32::consts::TAU;
 
+use crate::brain::Brain;
 use crate::config::NematodeConfig;
 use crate::environment::scent::scent;
 use crate::environment::world::World;
@@ -7,6 +8,7 @@ use crate::environment::world::World;
 #[derive(Debug)]
 pub struct Nematode {
     pub config: NematodeConfig,
+    pub brain: Brain,
     pub x: f32,
     pub y: f32,
     pub heading: f32,
@@ -31,9 +33,10 @@ pub struct Sensors {
 }
 
 impl Nematode {
-    pub fn new(config: &NematodeConfig, x: f32, y: f32) -> Self {
+    pub fn new(config: &NematodeConfig, brain: Brain, x: f32, y: f32) -> Self {
         Nematode {
             config: config.clone(),
+            brain,
             x,
             y,
             heading: 0.0,
@@ -142,7 +145,8 @@ impl Nematode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::WorldConfig;
+    use crate::brain::Brain;
+    use crate::config::{BrainConfig, WorldConfig};
     use crate::environment::world::{Food, World};
     use std::f32::consts::{PI, TAU};
 
@@ -177,6 +181,15 @@ mod tests {
         (a - b).abs() < 1e-4
     }
 
+    fn nematode_at(x: f32, y: f32) -> Nematode {
+        Nematode::new(
+            &nematode_config(),
+            Brain::new(&BrainConfig::default()),
+            x,
+            y,
+        )
+    }
+
     #[test]
     fn senses_food_ahead() {
         // given
@@ -186,7 +199,7 @@ mod tests {
             y: 50.0,
             amount: 100.0,
         });
-        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let nematode = nematode_at(50.0, 50.0);
 
         // when
         let sensors = nematode.sense(&world);
@@ -206,7 +219,7 @@ mod tests {
             y: 50.0,
             amount: 100.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
         nematode.heading = PI / 2.0;
 
         // when
@@ -227,7 +240,7 @@ mod tests {
             y: 54.0,
             amount: 100.0,
         });
-        let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let nematode = nematode_at(50.0, 50.0);
 
         // when
         let sensors = nematode.sense(&world);
@@ -251,7 +264,7 @@ mod tests {
             s_scent: 15.0,
             ..nematode_config()
         };
-        let nematode = Nematode::new(&config, 50.0, 50.0);
+        let nematode = Nematode::new(&config, Brain::new(&BrainConfig::default()), 50.0, 50.0);
 
         // when
         let sensors = nematode.sense(&world);
@@ -271,7 +284,7 @@ mod tests {
                 y: 50.0,
                 amount: 100.0,
             });
-            let nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+            let nematode = nematode_at(50.0, 50.0);
 
             // when
             let sensors = nematode.sense(&world);
@@ -286,7 +299,7 @@ mod tests {
         for (energy, expected) in [(50.0, 50.0 / 150.0), (200.0, 1.0), (-10.0, 0.0)] {
             // given
             let world = world();
-            let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+            let mut nematode = nematode_at(50.0, 50.0);
             nematode.energy = energy;
 
             // when
@@ -303,7 +316,7 @@ mod tests {
     #[test]
     fn turn_advances_heading() {
         // given
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        let mut nematode = nematode_at(0.0, 0.0);
 
         // when
         nematode.apply_control(0.5, 0.0);
@@ -319,7 +332,7 @@ mod tests {
     #[test]
     fn speed_scales_with_v_max() {
         // given
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        let mut nematode = nematode_at(0.0, 0.0);
 
         // when
         nematode.apply_control(0.0, 0.5);
@@ -332,7 +345,7 @@ mod tests {
     fn speed_is_clamped_forward() {
         for (command, expected) in [(-1.0, 0.0), (2.0, 4.0)] {
             // given
-            let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+            let mut nematode = nematode_at(0.0, 0.0);
 
             // when
             nematode.apply_control(0.0, command);
@@ -350,7 +363,7 @@ mod tests {
     fn turn_is_clamped() {
         for (turn, expected) in [(2.0, 0.1), (-2.0, TAU - 0.1)] {
             // given
-            let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+            let mut nematode = nematode_at(0.0, 0.0);
 
             // when
             nematode.apply_control(turn, 0.0);
@@ -367,7 +380,7 @@ mod tests {
     #[test]
     fn heading_wraps_up() {
         // given
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        let mut nematode = nematode_at(0.0, 0.0);
         nematode.heading = TAU - 0.05;
 
         // when
@@ -384,7 +397,7 @@ mod tests {
     #[test]
     fn heading_wraps_down() {
         // given
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        let mut nematode = nematode_at(0.0, 0.0);
         nematode.heading = 0.05;
 
         // when
@@ -408,7 +421,7 @@ mod tests {
             (3.0 * PI / 2.0, 0.0, -2.0),
         ] {
             // given
-            let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+            let mut nematode = nematode_at(50.0, 50.0);
             nematode.heading = heading;
             nematode.speed = 2.0;
 
@@ -435,7 +448,7 @@ mod tests {
         ] {
             // given
             let world = world();
-            let mut nematode = Nematode::new(&nematode_config(), x, y);
+            let mut nematode = nematode_at(x, y);
 
             // when
             nematode.clamp_to_world(&world);
@@ -459,7 +472,7 @@ mod tests {
             y: 50.0,
             amount: 50.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
 
         // when
         nematode.eat(&mut world);
@@ -478,7 +491,7 @@ mod tests {
             y: 50.0,
             amount: 10.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
 
         // when
         nematode.eat(&mut world);
@@ -497,7 +510,7 @@ mod tests {
             y: 50.0,
             amount: 20.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
 
         // when
         nematode.eat(&mut world);
@@ -521,7 +534,7 @@ mod tests {
             y: 50.0,
             amount: 100.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
 
         // when
         nematode.eat(&mut world);
@@ -545,7 +558,7 @@ mod tests {
             y: 50.0,
             amount: 100.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
 
         // when
         nematode.eat(&mut world);
@@ -564,7 +577,7 @@ mod tests {
                 y: 50.0,
                 amount: 100.0,
             });
-            let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+            let mut nematode = nematode_at(50.0, 50.0);
 
             // when
             nematode.eat(&mut world);
@@ -587,7 +600,7 @@ mod tests {
             y: 50.0,
             amount: 50.0,
         });
-        let mut nematode = Nematode::new(&nematode_config(), 50.0, 50.0);
+        let mut nematode = nematode_at(50.0, 50.0);
         nematode.energy = 145.0;
 
         // when
@@ -601,7 +614,7 @@ mod tests {
     #[test]
     fn resting_costs_basal_energy() {
         // given
-        let mut nematode = Nematode::new(&nematode_config(), 0.0, 0.0);
+        let mut nematode = nematode_at(0.0, 0.0);
 
         // when
         nematode.drain_energy();
@@ -619,7 +632,8 @@ mod tests {
                 d_speed,
                 ..nematode_config()
             };
-            let mut nematode = Nematode::new(&config, 0.0, 0.0);
+            let mut nematode =
+                Nematode::new(&config, Brain::new(&BrainConfig::default()), 0.0, 0.0);
             nematode.speed = 4.0;
 
             // when
@@ -639,7 +653,7 @@ mod tests {
         // given
         let mut config = nematode_config();
         config.e_start = 0.1;
-        let mut nematode = Nematode::new(&config, 0.0, 0.0);
+        let mut nematode = Nematode::new(&config, Brain::new(&BrainConfig::default()), 0.0, 0.0);
 
         // when
         nematode.drain_energy();

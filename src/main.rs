@@ -1,3 +1,4 @@
+mod brain;
 mod config;
 mod environment;
 mod nematode;
