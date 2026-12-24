@@ -164,7 +164,7 @@ mod tests {
             d_speed: 1.5,
             v_max: 4.0,
             w_max: 0.1,
-            s_scent: 5.0,
+            s_scent: 0.5,
         }
     }
 
@@ -208,8 +208,8 @@ mod tests {
         let sensors = nematode.sense(&world);
 
         // then
-        // raw scent 100 / 10 = 10, compressed by 10 / (5 + 10)
-        assert!(close(sensors.scent_forward, 10.0 / 15.0), "{sensors:?}");
+        // raw scent 100 / 10² = 1, compressed by 1 / (0.5 + 1)
+        assert!(close(sensors.scent_forward, 2.0 / 3.0), "{sensors:?}");
         assert!(close(sensors.scent_lateral, 0.0), "{sensors:?}");
     }
 
@@ -231,7 +231,7 @@ mod tests {
         // then
         // food is to the right of a nematode facing +y
         assert!(close(sensors.scent_forward, 0.0), "{sensors:?}");
-        assert!(close(sensors.scent_lateral, -10.0 / 15.0), "{sensors:?}");
+        assert!(close(sensors.scent_lateral, -2.0 / 3.0), "{sensors:?}");
     }
 
     #[test]
@@ -273,8 +273,8 @@ mod tests {
         let sensors = nematode.sense(&world);
 
         // then
-        // raw scent 100 / 10 = 10, compressed by 10 / (15 + 10)
-        assert!(close(sensors.scent_forward, 10.0 / 25.0), "{sensors:?}");
+        // raw scent 100 / 10² = 1, compressed by 1 / (15 + 1)
+        assert!(close(sensors.scent_forward, 1.0 / 16.0), "{sensors:?}");
     }
 
     #[test]

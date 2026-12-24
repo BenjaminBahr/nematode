@@ -1,9 +1,9 @@
 use crate::environment::world::World;
 
 /// Net scent at world position `(x, y)`: sum over all foods of
-/// `amount * unit_vector_toward_food / distance`, with the distance in the
-/// `1 / distance` factor clamped from below to `d_scent_min`. Closer than
-/// that the magnitude saturates at `amount / d_scent_min` instead of
+/// `amount * unit_vector_toward_food / distance²`, with the distance in the
+/// `1 / distance²` factor clamped from below to `d_scent_min`. Closer than
+/// that the magnitude saturates at `amount / d_scent_min²` instead of
 /// diverging, while the direction still points at the food.
 pub fn scent(world: &World, x: f32, y: f32) -> [f32; 2] {
     let mut v = [0.0f32; 2];
@@ -15,7 +15,7 @@ pub fn scent(world: &World, x: f32, y: f32) -> [f32; 2] {
         if d < f32::EPSILON {
             continue;
         }
-        let w = food.amount / d.max(d_scent_min);
+        let w = food.amount / d.max(d_scent_min).powi(2);
         v[0] += w * dx / d;
         v[1] += w * dy / d;
     }
@@ -53,7 +53,7 @@ mod tests {
         let s = scent(&world, 0.0, 0.0);
 
         // then
-        assert!(close(s[0], 10.0), "{s:?}");
+        assert!(close(s[0], 1.0), "{s:?}");
         assert_eq!(s[1], 0.0);
     }
 
@@ -66,7 +66,7 @@ mod tests {
         let s = scent(&world, 20.0, 0.0);
 
         // then
-        assert!(close(s[0], -10.0), "{s:?}");
+        assert!(close(s[0], -1.0), "{s:?}");
         assert_eq!(s[1], 0.0);
     }
 
@@ -79,17 +79,17 @@ mod tests {
         let s = scent(&world, 0.0, 0.0);
 
         // then
-        assert!(close(s[0], 6.0), "{s:?}");
-        assert!(close(s[1], 8.0), "{s:?}");
+        assert!(close(s[0], 1.2), "{s:?}");
+        assert!(close(s[1], 1.6), "{s:?}");
     }
 
     #[test]
     fn points_at_food_from_all_quadrants() {
         for (food_x, food_y, expect_x, expect_y) in [
-            (3.0, 4.0, 6.0, 8.0),
-            (-3.0, 4.0, -6.0, 8.0),
-            (-3.0, -4.0, -6.0, -8.0),
-            (3.0, -4.0, 6.0, -8.0),
+            (3.0, 4.0, 1.2, 1.6),
+            (-3.0, 4.0, -1.2, 1.6),
+            (-3.0, -4.0, -1.2, -1.6),
+            (3.0, -4.0, 1.2, -1.6),
         ] {
             // given
             let world = world(5.0, &[(food_x, food_y, 50.0)]);
@@ -115,7 +115,7 @@ mod tests {
             let s = scent(&world, x, 0.0);
 
             // then
-            assert!(close(s[0], 20.0), "at x={x} got {s:?}");
+            assert!(close(s[0], 4.0), "at x={x} got {s:?}");
         }
     }
 
@@ -140,7 +140,7 @@ mod tests {
         let s = scent(&world, 0.0, 0.0);
 
         // then
-        assert!(close(s[0], 0.1), "{s:?}");
+        assert!(close(s[0], 0.0001), "{s:?}");
     }
 
     #[test]
@@ -152,7 +152,7 @@ mod tests {
         let s = scent(&world, 0.0, 0.0);
 
         // then
-        assert!(close(s[0], 10.0), "{s:?}");
-        assert!(close(s[1], 5.0), "{s:?}");
+        assert!(close(s[0], 1.0), "{s:?}");
+        assert!(close(s[1], 0.5), "{s:?}");
     }
 }
