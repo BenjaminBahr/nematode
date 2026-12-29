@@ -52,7 +52,7 @@ impl Recorder {
         )?;
         writeln!(
             self.file,
-            "max age {} ({}) · mean {:.0} · at cap {} ({:.1}%) · best gained {:.1}",
+            "max age {} ({}) · mean {:.0} · at cap {} ({:.1}%) · best net E {:.1}",
             report.max_age,
             if report.max_age == report.max_ticks {
                 "cap"
@@ -99,7 +99,7 @@ impl Recorder {
             if best.age == report.max_ticks {
                 "reached the cap"
             } else {
-                "starved"
+                "died"
             },
             best.age,
             best.energy_gained,
@@ -130,7 +130,7 @@ impl Recorder {
                 if run.age == report.max_ticks {
                     "cap"
                 } else {
-                    "starved"
+                    "died"
                 }
             )?;
         }
@@ -163,7 +163,7 @@ impl Recorder {
         let header = "\
 # Nematode genome checkpoint
 # weights rows: internal neurons, turn, speed
-# weights columns: internal state, scent_forward, scent_lateral, food_near, energy
+# weights columns: internal state, scent_a_forward, scent_a_lateral, scent_b_forward, scent_b_lateral, inside_a, inside_b, energy
 
 ";
         fs::write(self.genome_path(report), format!("{header}{text}"))?;
@@ -176,10 +176,13 @@ impl Recorder {
             writeln!(self.file, "---")?;
         }
         writeln!(self.file, "# Nematode evolution log")?;
-        writeln!(self.file, "# Selection: age, then energy gained.")?;
         writeln!(
             self.file,
-            "# age: ticks survived; gained: energy absorbed; final E: energy at end;"
+            "# Selection: age, then net chemical energy gained."
+        )?;
+        writeln!(
+            self.file,
+            "# age: ticks survived; gained: signed realized chemical energy change; final E: energy at end;"
         )?;
         writeln!(
             self.file,
@@ -193,12 +196,19 @@ impl Recorder {
         )?;
         writeln!(
             self.file,
-            "world {:.0}x{:.0}, p_food_spawn={}, d_food={}",
-            config.world.x_max, config.world.y_max, config.world.p_food_spawn, config.world.d_food
+            "world {:.0}x{:.0}, regions A={}, B={}, radius={}, flip={}..={}",
+            config.world.x_max,
+            config.world.y_max,
+            config.world.n_regions_a,
+            config.world.n_regions_b,
+            config.world.region_radius,
+            config.world.flip_interval_min,
+            config.world.flip_interval_max
         )?;
         writeln!(
             self.file,
-            "nematode e_start={}, e_basal={}, v_max={}, w_max={}",
+            "nematode q_eat_rate={}, e_start={}, e_basal={}, v_max={}, w_max={}",
+            config.nematode.q_eat_rate,
             config.nematode.e_start,
             config.nematode.e_basal,
             config.nematode.v_max,

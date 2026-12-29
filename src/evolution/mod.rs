@@ -280,8 +280,8 @@ mod tests {
         let mut config = ConfigFile::default();
         config.world.x_max = 100.0;
         config.world.y_max = 100.0;
-        config.world.p_food_spawn = 0.0;
-        config.world.q_food_range = 0.0;
+        config.world.n_regions_a = 0;
+        config.world.n_regions_b = 0;
         config.simulation.max_ticks = 20;
         config.evolution.population = 8;
         config.evolution.n_elite = 2;

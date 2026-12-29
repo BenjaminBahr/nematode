@@ -3,7 +3,7 @@ use rand::rngs::StdRng;
 
 use crate::brain::{self, Brain};
 use crate::config::ConfigFile;
-use crate::environment::update::{decay_food, spawn_food};
+use crate::environment::update::advance;
 use crate::environment::world::World;
 use crate::nematode::Nematode;
 
@@ -14,7 +14,9 @@ pub struct Simulation {
 }
 
 /// Outcome of one bounded run, used for selection and for the human-readable
-/// record.
+/// record. `energy_gained` is the signed, realized chemical energy change:
+/// nourishment is positive, depletion is negative, and gain above `e_max` is
+/// ignored. Basal and movement costs are not included in this field.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct RunReport {
     pub age: u64,
@@ -29,7 +31,7 @@ impl Simulation {
     /// A single run with a random brain generated from the simulation seed.
     pub fn new(config: &ConfigFile) -> Self {
         // The brain gets its own stream so that weight noise is independent of
-        // the world's food sequence.
+        // the world's chemical layout and flip schedule.
         let mut rng = StdRng::seed_from_u64(config.simulation.seed.wrapping_add(1));
         let brain = brain::mutate(
             &Brain::new(&config.brain),
@@ -41,7 +43,7 @@ impl Simulation {
     }
 
     /// A run around a supplied genome. The caller chooses the world seed, so
-    /// many individuals can be compared in identical worlds.
+    /// many individuals can be compared in identical chemical worlds.
     pub fn with_brain(config: &ConfigFile, brain: Brain, world_seed: u64) -> Self {
         let world = World::new_seeded(&config.world, world_seed);
         let x = (config.world.x_min + config.world.x_max) / 2.0;
@@ -53,17 +55,22 @@ impl Simulation {
         }
     }
 
-    /// One tick, in a fixed order: existing food decays, new food appears, the
-    /// nematode senses, its brain decides, and the body moves, eats and spends
-    /// energy. Food spawned this tick is at full amount and is only decayed
-    /// from the next tick on. Returns the energy absorbed from food this tick.
+    /// One tick, in a fixed order: advance the chemical clock and apply any
+    /// scheduled flip, sense, let the brain decide, move and clamp, apply the
+    /// chemical energy flux at the new position, then spend basal/movement
+    /// energy. Sensing therefore describes the position before movement, while
+    /// the chemical effect uses the position after movement, just as eating
+    /// did in the food world. Returns signed realized chemical energy change.
     pub fn step(&mut self) -> f32 {
         if !self.nematode.alive {
             return 0.0;
         }
+        if self.nematode.energy <= 0.0 {
+            self.nematode.alive = false;
+            return 0.0;
+        }
 
-        decay_food(&mut self.world);
-        spawn_food(&mut self.world);
+        advance(&mut self.world);
 
         let sensors = self.nematode.sense(&self.world);
         let (turn, speed) = self.nematode.brain.step(&sensors);
@@ -71,7 +78,28 @@ impl Simulation {
         self.nematode.apply_control(turn, speed);
         self.nematode.integrate();
         self.nematode.clamp_to_world(&self.world);
-        let gained = self.nematode.eat(&mut self.world);
+
+        let flux = self.world.energy_flux(
+            self.nematode.x,
+            self.nematode.y,
+            self.nematode.config.q_eat_rate,
+        );
+        let before = self.nematode.energy;
+        let after = before + flux;
+        self.nematode.energy = if flux > 0.0 {
+            after.min(self.nematode.config.e_max)
+        } else {
+            after
+        };
+        let gained = self.nematode.energy - before;
+
+        // Chemical depletion can kill immediately; do not charge another
+        // basal/movement drain after that death.
+        if self.nematode.energy <= 0.0 {
+            self.nematode.alive = false;
+            return gained;
+        }
+
         self.nematode.drain_energy();
         gained
     }
@@ -113,7 +141,7 @@ impl Simulation {
 mod tests {
     use super::*;
     use crate::config::{BrainConfig, NematodeConfig, WorldConfig};
-    use crate::environment::world::{Food, World};
+    use crate::environment::world::{Chemical, ChemicalRegion};
 
     fn world_config() -> WorldConfig {
         WorldConfig {
@@ -121,15 +149,17 @@ mod tests {
             x_max: 100.0,
             y_min: 0.0,
             y_max: 100.0,
-            p_food_spawn: 0.0,
-            q_food_range: 0.0,
+            n_regions_a: 0,
+            n_regions_b: 0,
+            region_radius: 5.0,
+            scent_strength: 100.0,
+            d_scent_min: 5.0,
             ..WorldConfig::default()
         }
     }
 
     fn nematode_config() -> NematodeConfig {
         NematodeConfig {
-            r_eat: 5.0,
             q_eat_rate: 20.0,
             e_start: 100.0,
             e_max: 150.0,
@@ -161,108 +191,30 @@ mod tests {
         }
     }
 
+    fn add_region(world: &mut World, x: f32, y: f32, chemical: Chemical) {
+        let radius = world.config.region_radius;
+        world
+            .regions
+            .push(ChemicalRegion::new(x, y, radius, chemical));
+    }
+
     fn close(a: f32, b: f32) -> bool {
         (a - b).abs() < 1e-3
     }
 
     #[test]
-    fn step_decays_existing_food() {
+    fn step_applies_chemical_flux_after_movement() {
         // given
-        let mut world_config = world_config();
-        world_config.d_food = 0.5;
-        let mut sim = sim(&world_config, &nematode_config(), 1, 10.0, 10.0, 0.0);
-        sim.world.foods.push(Food {
-            x: 90.0,
-            y: 90.0,
-            amount: 100.0,
-        });
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 1.0);
+        add_region(&mut sim.world, 58.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::A;
 
         // when
-        sim.step();
-
-        // then
-        assert!(
-            close(sim.world.foods[0].amount, 50.0),
-            "{:?}",
-            sim.world.foods[0]
-        );
-    }
-
-    #[test]
-    fn step_spawns_fresh_food_at_full_amount() {
-        // given
-        let mut world_config = world_config();
-        world_config.d_food = 0.5;
-        world_config.p_food_spawn = 1.0;
-        world_config.q_food_base = 60.0;
-        let nematode_config = NematodeConfig {
-            r_eat: 0.0,
-            ..nematode_config()
-        };
-        let mut sim = sim(&world_config, &nematode_config, 7, 10.0, 10.0, 0.0);
-
-        // when
-        sim.step();
-
-        // then
-        assert_eq!(sim.world.foods.len(), 1);
-        assert!(
-            close(sim.world.foods[0].amount, 60.0),
-            "{:?}",
-            sim.world.foods[0]
-        );
-    }
-
-    #[test]
-    fn decays_before_eating() {
-        // given
-        let mut world_config = world_config();
-        world_config.d_food = 0.8;
-        let mut sim = sim(&world_config, &nematode_config(), 1, 50.0, 50.0, 0.0);
-        sim.world.foods.push(Food {
-            x: 51.0,
-            y: 50.0,
-            amount: 100.0,
-        });
-
-        // when
-        sim.step();
-
-        // then
-        assert!(
-            close(sim.world.foods[0].amount, 60.0),
-            "{:?}",
-            sim.world.foods[0]
-        );
-        assert!(
-            close(sim.nematode.energy, 119.9),
-            "energy {}",
-            sim.nematode.energy
-        );
-    }
-
-    #[test]
-    fn moves_then_eats() {
-        // given
-        let mut world_config = world_config();
-        world_config.d_food = 1.0;
-        let mut sim = sim(&world_config, &nematode_config(), 1, 50.0, 50.0, 1.0);
-        sim.world.foods.push(Food {
-            x: 58.0,
-            y: 50.0,
-            amount: 100.0,
-        });
-
-        // when
-        sim.step();
+        let gained = sim.step();
 
         // then
         assert!(close(sim.nematode.x, 54.0), "x {}", sim.nematode.x);
-        assert!(
-            close(sim.world.foods[0].amount, 80.0),
-            "{:?}",
-            sim.world.foods[0]
-        );
+        assert!(close(gained, 20.0), "gained {gained}");
         assert!(
             close(sim.nematode.energy, 119.5),
             "energy {}",
@@ -271,64 +223,132 @@ mod tests {
     }
 
     #[test]
-    fn clamps_before_eating() {
+    fn depletion_is_double_and_causes_immediate_death() {
         // given
-        let mut world_config = world_config();
-        world_config.d_food = 1.0;
-        let mut sim = sim(&world_config, &nematode_config(), 1, 99.0, 50.0, 1.0);
-        sim.world.foods.push(Food {
-            x: 98.0,
-            y: 50.0,
-            amount: 100.0,
-        });
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
+        sim.nematode.energy = 40.0;
+        add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::B;
 
         // when
-        sim.step();
+        let gained = sim.step();
 
         // then
-        assert_eq!(sim.nematode.x, 100.0);
+        assert!(!sim.nematode.alive);
+        assert_eq!(sim.nematode.energy, 0.0);
+        assert_eq!(gained, -40.0);
+    }
+
+    #[test]
+    fn zero_energy_cannot_be_revived_by_nourishment() {
+        // given
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
+        sim.nematode.energy = 0.0;
+        add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::A;
+
+        // when
+        let gained = sim.step();
+
+        // then
+        assert!(!sim.nematode.alive);
+        assert_eq!(sim.nematode.energy, 0.0);
+        assert_eq!(gained, 0.0);
+        assert_eq!(sim.world.tick, 0);
+    }
+
+    #[test]
+    fn energy_gain_over_cap_is_ignored() {
+        // given
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
+        sim.nematode.energy = 145.0;
+        add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::A;
+
+        // when
+        let gained = sim.step();
+
+        // then
+        assert!(close(gained, 5.0), "gained {gained}");
         assert!(
-            close(sim.world.foods[0].amount, 80.0),
-            "{:?}",
-            sim.world.foods[0]
+            close(sim.nematode.energy, 149.9),
+            "energy {}",
+            sim.nematode.energy
         );
     }
 
     #[test]
-    fn dead_nematode_freezes_everything() {
+    fn scheduled_flip_applies_to_the_same_ticks_flux() {
         // given
-        let mut world_config = world_config();
-        world_config.p_food_spawn = 1.0;
-        world_config.d_food = 0.5;
-        let nematode_config = NematodeConfig {
-            r_eat: 0.0,
-            e_start: 0.1,
-            e_basal: 0.1,
-            ..nematode_config()
-        };
-        let mut sim = sim(&world_config, &nematode_config, 3, 50.0, 50.0, 0.0);
+        let mut config = world_config();
+        config.flip_interval_min = 1;
+        config.flip_interval_max = 1;
+        let mut sim = sim(&config, &nematode_config(), 1, 50.0, 50.0, 0.0);
+        add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::A;
+
+        // when
+        let gained = sim.step();
+
+        // then
+        assert_eq!(sim.world.nourishing, Chemical::B);
+        assert_eq!(gained, -40.0);
+        assert!(
+            close(sim.nematode.energy, 59.9),
+            "energy {}",
+            sim.nematode.energy
+        );
+    }
+
+    #[test]
+    fn step_does_not_change_weights_or_biases() {
+        // given
+        let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
+        sim.nematode.brain.weights[[0, 0]] = 0.25;
+        sim.nematode.brain.bias[0] = 0.1;
+        let weights = sim.nematode.brain.weights.clone();
+        let bias = sim.nematode.brain.bias.clone();
 
         // when
         sim.step();
-        let before = (
-            sim.nematode.x,
-            sim.nematode.y,
-            sim.nematode.energy,
-            sim.world.foods.len(),
-            sim.world.foods[0].amount,
-        );
-        sim.step();
 
         // then
+        assert_eq!(sim.nematode.brain.weights, weights);
+        assert_eq!(sim.nematode.brain.bias, bias);
+    }
+
+    #[test]
+    fn dead_nematode_freezes_the_world() {
+        // given
+        let mut config = nematode_config();
+        config.e_start = 0.1;
+        config.e_basal = 0.1;
+        let mut sim = sim(&world_config(), &config, 3, 50.0, 50.0, 0.0);
+        sim.step();
         assert!(!sim.nematode.alive);
+        let before = (
+            sim.world.tick,
+            sim.world.next_flip_tick,
+            sim.world.nourishing,
+            sim.world.flip_count,
+            sim.world.regions.len(),
+            sim.nematode.energy,
+        );
+
+        // when
+        let gained = sim.step();
+
+        // then
+        assert_eq!(gained, 0.0);
         assert_eq!(
             before,
             (
-                sim.nematode.x,
-                sim.nematode.y,
+                sim.world.tick,
+                sim.world.next_flip_tick,
+                sim.world.nourishing,
+                sim.world.flip_count,
+                sim.world.regions.len(),
                 sim.nematode.energy,
-                sim.world.foods.len(),
-                sim.world.foods[0].amount,
             )
         );
     }
@@ -354,16 +374,14 @@ mod tests {
     #[test]
     fn run_stops_at_death_or_cap() {
         // given a nematode that starves after five ticks
-        let nematode_config = NematodeConfig {
-            e_start: 2.5,
-            e_basal: 0.5,
-            ..nematode_config()
-        };
+        let mut config = nematode_config();
+        config.e_start = 2.5;
+        config.e_basal = 0.5;
 
         // when
-        let mut to_death = sim(&world_config(), &nematode_config, 1, 50.0, 50.0, 0.0);
+        let mut to_death = sim(&world_config(), &config, 1, 50.0, 50.0, 0.0);
         let dead = to_death.run(100);
-        let mut to_cap = sim(&world_config(), &nematode_config, 1, 50.0, 50.0, 0.0);
+        let mut to_cap = sim(&world_config(), &config, 1, 50.0, 50.0, 0.0);
         let capped = to_cap.run(3);
 
         // then
@@ -390,16 +408,11 @@ mod tests {
     }
 
     #[test]
-    fn run_reports_absorbed_energy() {
-        // given a food under the nematode
-        let mut world = World::new_seeded(&world_config(), 1);
-        world.foods.push(Food {
-            x: 50.0,
-            y: 50.0,
-            amount: 50.0,
-        });
+    fn run_reports_signed_chemical_energy() {
+        // given a nourishing A region under the nematode
         let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
-        sim.world = world;
+        add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
+        sim.world.nourishing = Chemical::A;
 
         // when
         let report = sim.run(1);

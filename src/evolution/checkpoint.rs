@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::brain::Brain;
 use crate::config::BrainConfig;
+use crate::nematode::SENSOR_COUNT;
 
 /// A saved genome with the context and result of the run that produced it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -44,7 +45,7 @@ impl Checkpoint {
     pub fn into_brain(self) -> Result<Brain, CheckpointError> {
         let n = self.n_neurons;
         let rows = n + 2;
-        let cols = n + 4;
+        let cols = n + SENSOR_COUNT;
 
         if self.weights.len() != rows {
             return Err(CheckpointError::Shape(format!(
@@ -141,7 +142,7 @@ mod tests {
     #[test]
     fn into_brain_preserves_the_genome() {
         // given a one-neuron checkpoint with known weights and biases
-        let weights = vec![vec![0.1; 5], vec![0.2; 5], vec![0.3; 5]];
+        let weights = vec![vec![0.1; 8], vec![0.2; 8], vec![0.3; 8]];
         let bias = vec![0.4, 0.5, 0.6];
 
         // when
@@ -152,7 +153,7 @@ mod tests {
         // then
         assert_eq!(brain.config.n_neurons, 1);
         assert_eq!(brain.config.h_max, 0.5);
-        assert_eq!(brain.weights.shape(), &[3, 5]);
+        assert_eq!(brain.weights.shape(), &[3, 8]);
         assert_eq!(brain.weights[[0, 0]], 0.1);
         assert_eq!(brain.bias[2], 0.6);
         assert!(brain.state.iter().all(|value| *value == 0.0));
@@ -161,7 +162,7 @@ mod tests {
     #[test]
     fn into_brain_rejects_a_wrong_shape() {
         // given a checkpoint with one weight row missing
-        let checkpoint = checkpoint(1, vec![vec![0.0; 5]; 2], vec![0.0; 3]);
+        let checkpoint = checkpoint(1, vec![vec![0.0; 8]; 2], vec![0.0; 3]);
 
         // when
         let result = checkpoint.into_brain();

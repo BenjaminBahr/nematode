@@ -45,7 +45,7 @@ fn print_generation(report: &GenerationReport, seconds: f64) {
     let new_best = if report.new_best { "  [new best]" } else { "" };
 
     println!(
-        "gen {} (world {}): max {}{}, mean {:.0}, at cap {}/{} ({:.1}%), best gained {:.1}, {:.1}s{}",
+        "gen {} (world {}): max {}{}, mean {:.0}, at cap {}/{} ({:.1}%), best net E {:.1}, {:.1}s{}",
         report.generation,
         report.world_seed,
         report.max_age,

@@ -6,6 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use macroquad::prelude::*;
 use nematode::brain::Brain;
 use nematode::config::ConfigFile;
+use nematode::environment::world::Chemical;
 use nematode::evolution::Checkpoint;
 use nematode::simulation::Simulation;
 
@@ -203,7 +204,6 @@ fn draw(
     let panel_background = Color::new(0.065, 0.075, 0.095, 1.0);
     let hud_text = Color::new(0.86, 0.89, 0.93, 1.0);
     let hud_dim = Color::new(0.55, 0.60, 0.67, 1.0);
-    let food_label = Color::new(0.94, 0.88, 0.72, 0.95);
     let trail_color = Color::new(0.35, 0.65, 1.0, 1.0);
     let warning = Color::new(1.0, 0.42, 0.36, 1.0);
     let paused_color = Color::new(1.0, 0.82, 0.35, 1.0);
@@ -280,27 +280,31 @@ fn draw(
         }
     }
 
-    let food_base = config.world.q_food_base.max(1.0);
-    for food in &simulation.world.foods {
-        let point = to_screen(food.x, food.y);
-        let fraction = (food.amount / food_base).clamp(0.0, 1.5);
-        let radius = (2.0 + 6.0 * fraction.sqrt()) * scale;
-        let food_color = Color::new(0.95, 0.55 + 0.30 * fraction.min(1.0), 0.12, 0.95);
+    for region in &simulation.world.regions {
+        let point = to_screen(region.x, region.y);
+        let radius = region.radius * scale;
+        let nourishing = simulation.world.is_nourishing(region.chemical);
+        let fill = if nourishing {
+            Color::new(0.20, 0.75, 0.35, 0.45)
+        } else {
+            Color::new(0.85, 0.25, 0.20, 0.45)
+        };
+        let outline = match region.chemical {
+            Chemical::A => Color::new(0.25, 0.55, 1.0, 0.95),
+            Chemical::B => Color::new(0.75, 0.35, 0.95, 0.95),
+        };
 
-        draw_circle(point.x, point.y, radius, food_color);
-        draw_circle_lines(
-            point.x,
-            point.y,
-            radius,
-            1.0,
-            Color::new(0.55, 0.35, 0.05, 0.9),
-        );
+        draw_circle(point.x, point.y, radius, fill);
+        draw_circle_lines(point.x, point.y, radius, 1.0, outline);
         draw_text(
-            &format!("{:.0}", food.amount),
+            match region.chemical {
+                Chemical::A => "A",
+                Chemical::B => "B",
+            },
             point.x + radius + 2.0,
             point.y - 2.0,
             13.0,
-            food_label,
+            outline,
         );
     }
 
@@ -314,13 +318,6 @@ fn draw(
         1.0,
     );
 
-    draw_circle_lines(
-        point.x,
-        point.y,
-        config.nematode.r_eat * scale,
-        1.0,
-        Color::new(1.0, 1.0, 1.0, 0.13),
-    );
     draw_circle(point.x, point.y, 5.0, body_color);
     let (sin_heading, cos_heading) = nematode.heading.sin_cos();
     let head = vec2(point.x + cos_heading * 14.0, point.y + sin_heading * 14.0);
@@ -336,7 +333,7 @@ fn draw(
             Color::new(0.0, 0.0, 0.0, 0.45),
         );
         draw_text(
-            format!("STARVED at tick {ticks} - press R to restart"),
+            format!("DIED at tick {ticks} - press R to restart"),
             origin_x + 24.0,
             origin_y + 40.0,
             26.0,
@@ -373,7 +370,7 @@ fn draw(
     y += line_height;
     draw_text(
         &format!(
-            "champion: age {}, gained {:.0}",
+            "champion: age {}, net E {:.0}",
             info.champion_age, info.champion_gained
         ),
         x,
@@ -421,7 +418,23 @@ fn draw(
     );
     y += line_height;
     draw_text(
-        &format!("foods {}", simulation.world.foods.len()),
+        &format!("regions {}", simulation.world.regions.len()),
+        x,
+        y,
+        16.0,
+        hud_text,
+    );
+    y += line_height;
+    draw_text(
+        &format!("nourishing {:?}", simulation.world.nourishing),
+        x,
+        y,
+        16.0,
+        hud_text,
+    );
+    y += line_height;
+    draw_text(
+        &format!("next flip {}", simulation.world.next_flip_tick),
         x,
         y,
         16.0,
@@ -442,7 +455,7 @@ fn draw(
     y += 26.0;
 
     if !nematode.alive {
-        draw_text("STARVED", x, y, 18.0, warning);
+        draw_text("DIED", x, y, 18.0, warning);
     } else if paused {
         draw_text("PAUSED", x, y, 18.0, paused_color);
     } else {

@@ -3,15 +3,19 @@ use rand::RngExt;
 use rand::rngs::StdRng;
 
 use crate::config::BrainConfig;
-use crate::nematode::Sensors;
+use crate::nematode::{SENSOR_COUNT, Sensors};
 
 /// A fully recurrent network that propagates one step per tick.
 ///
-/// `weights` is an `(n + 2) x (n + 4)` matrix mapping
-/// `[internal state; sensors]` to `[next internal state; motor outputs]`:
-/// internal neurons use hardtanh, outputs are read raw. The outputs see the
-/// state from the start of the tick, so signals that travel through internal
-/// neurons take at least one extra tick to reach the motors.
+/// `weights` is an `(n + 2) x (n + 7)` matrix mapping
+/// `[internal state; sensors]` to `[next internal state; motor outputs]`.
+/// Sensor columns are A forward/lateral, B forward/lateral, inside A, inside B,
+/// and energy. Internal neurons use hardtanh, outputs are read raw. The outputs
+/// see the state from the start of the tick, so signals that travel through
+/// internal neurons take at least one extra tick to reach the motors.
+///
+/// `step` changes only recurrent state. Weights and biases are changed by
+/// `mutate` during initialization or generation advance, never during a run.
 #[derive(Debug, Clone)]
 pub struct Brain {
     pub config: BrainConfig,
@@ -26,7 +30,7 @@ impl Brain {
         let n = config.n_neurons;
         Brain {
             config: config.clone(),
-            weights: Array2::zeros((n + 2, n + 4)),
+            weights: Array2::zeros((n + 2, n + SENSOR_COUNT)),
             bias: Array1::zeros(n + 2),
             state: Array1::zeros(n),
         }
@@ -35,12 +39,15 @@ impl Brain {
     /// One tick of propagation. Returns `(turn, speed)` before clamping.
     pub fn step(&mut self, sensors: &Sensors) -> (f32, f32) {
         let n = self.config.n_neurons;
-        let mut input = Array1::zeros(n + 4);
+        let mut input = Array1::zeros(n + SENSOR_COUNT);
         input.slice_mut(s![..n]).assign(&self.state);
-        input[n] = sensors.scent_forward;
-        input[n + 1] = sensors.scent_lateral;
-        input[n + 2] = sensors.food_near;
-        input[n + 3] = sensors.energy;
+        input[n] = sensors.scent_a_forward;
+        input[n + 1] = sensors.scent_a_lateral;
+        input[n + 2] = sensors.scent_b_forward;
+        input[n + 3] = sensors.scent_b_lateral;
+        input[n + 4] = sensors.inside_a;
+        input[n + 5] = sensors.inside_b;
+        input[n + 6] = sensors.energy;
 
         let activation = self.weights.dot(&input) + &self.bias;
 
@@ -77,9 +84,12 @@ mod tests {
 
     fn sensors(energy: f32) -> Sensors {
         Sensors {
-            scent_forward: 0.0,
-            scent_lateral: 0.0,
-            food_near: 0.0,
+            scent_a_forward: 0.0,
+            scent_a_lateral: 0.0,
+            scent_b_forward: 0.0,
+            scent_b_lateral: 0.0,
+            inside_a: 0.0,
+            inside_b: 0.0,
             energy,
         }
     }
@@ -92,7 +102,7 @@ mod tests {
             h_max: 0.5,
         };
         let mut brain = Brain::new(&config);
-        brain.weights[[0, 4]] = 1000.0; // energy -> internal
+        brain.weights[[0, 7]] = 1000.0; // energy -> internal
 
         // when
         brain.step(&sensors(1.0));
@@ -109,7 +119,7 @@ mod tests {
             h_max: 0.5,
         };
         let mut brain = Brain::new(&config);
-        brain.weights[[0, 4]] = 1.0; // energy -> internal
+        brain.weights[[0, 7]] = 1.0; // energy -> internal
         brain.weights[[1, 0]] = 1.0; // internal -> turn
 
         // when

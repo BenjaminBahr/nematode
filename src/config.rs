@@ -10,11 +10,17 @@ pub struct WorldConfig {
     pub x_max: f32,
     pub y_min: f32,
     pub y_max: f32,
-    pub q_food_base: f32,
-    pub q_food_range: f32,
-    pub p_food_spawn: f32,
-    pub d_food: f32,
+    /// Number of persistent regions for each chemical.
+    pub n_regions_a: usize,
+    pub n_regions_b: usize,
+    /// Radius shared by all chemical regions.
+    pub region_radius: f32,
+    /// Strength of each region in its chemical's direction field.
+    pub scent_strength: f32,
     pub d_scent_min: f32,
+    /// Inclusive bounds for the random number of ticks between value flips.
+    pub flip_interval_min: u64,
+    pub flip_interval_max: u64,
 }
 
 impl Default for WorldConfig {
@@ -24,11 +30,13 @@ impl Default for WorldConfig {
             x_max: 400.0,
             y_min: 0.0,
             y_max: 400.0,
-            q_food_base: 100.0,
-            q_food_range: 50.0,
-            p_food_spawn: 0.05,
-            d_food: 0.99,
+            n_regions_a: 5,
+            n_regions_b: 5,
+            region_radius: 5.0,
+            scent_strength: 100.0,
             d_scent_min: 5.0,
+            flip_interval_min: 1000,
+            flip_interval_max: 2500,
         }
     }
 }
@@ -36,7 +44,7 @@ impl Default for WorldConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NematodeConfig {
-    pub r_eat: f32,
+    /// Nourishing chemical energy per tick; depletion is `-2 * q_eat_rate`.
     pub q_eat_rate: f32,
     pub e_start: f32,
     pub e_max: f32,
@@ -51,7 +59,6 @@ pub struct NematodeConfig {
 impl Default for NematodeConfig {
     fn default() -> Self {
         NematodeConfig {
-            r_eat: 5.0,
             q_eat_rate: 20.0,
             e_start: 100.0,
             e_max: 1000.0,
@@ -93,7 +100,7 @@ impl Default for SimulationConfig {
     fn default() -> Self {
         SimulationConfig {
             w_init: 0.5,
-            max_ticks: 4000,
+            max_ticks: 10000,
             seed: 0,
         }
     }
@@ -258,14 +265,14 @@ mod tests {
         // given
         let path = temp_path("existing");
         let mut config = ConfigFile::default();
-        config.world.d_food = 0.5;
+        config.world.region_radius = 7.5;
         fs::write(&path, toml::to_string(&config).expect("serializes")).expect("writes");
 
         // when
         let loaded = ConfigFile::load_from(&path).expect("parses");
 
         // then
-        assert_eq!(loaded.world.d_food, 0.5);
+        assert_eq!(loaded.world.region_radius, 7.5);
         fs::remove_file(&path).expect("cleans up");
     }
 
