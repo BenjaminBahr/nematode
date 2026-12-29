@@ -115,18 +115,22 @@ impl World {
         self.nourishing == chemical
     }
 
-    /// Signed chemical energy flux at a position. The nourishing rate is
-    /// `rate`; the other chemical depletes at twice that rate.
-    pub fn energy_flux(&self, x: f32, y: f32, rate: f32) -> f32 {
-        assert!(rate >= 0.0, "chemical intake rate must be non-negative");
+    /// Signed chemical energy flux at a position. The nourishing and
+    /// depleting rates are independent configuration values.
+    pub fn energy_flux(&self, x: f32, y: f32, nourishing_rate: f32, depleting_rate: f32) -> f32 {
+        assert!(
+            nourishing_rate >= 0.0,
+            "nourishing rate must be non-negative"
+        );
+        assert!(depleting_rate <= 0.0, "depleting rate must be non-positive");
         let Some(chemical) = self.chemical_at(x, y) else {
             return 0.0;
         };
 
         if self.is_nourishing(chemical) {
-            rate
+            nourishing_rate
         } else {
-            -2.0 * rate
+            depleting_rate
         }
     }
 
@@ -320,7 +324,7 @@ mod tests {
     }
 
     #[test]
-    fn chemical_flux_uses_global_value_and_double_depletion() {
+    fn chemical_flux_uses_independent_configured_rates() {
         // given
         let mut config = config();
         config.n_regions_a = 0;
@@ -335,16 +339,16 @@ mod tests {
         world.nourishing = Chemical::A;
 
         // when
-        let a_nourishing = world.energy_flux(50.0, 50.0, 20.0);
-        let b_depleting = world.energy_flux(70.0, 50.0, 20.0);
+        let a_nourishing = world.energy_flux(50.0, 50.0, 20.0, -7.0);
+        let b_depleting = world.energy_flux(70.0, 50.0, 20.0, -7.0);
         world.nourishing = Chemical::B;
-        let a_depleting = world.energy_flux(50.0, 50.0, 20.0);
-        let b_nourishing = world.energy_flux(70.0, 50.0, 20.0);
+        let a_depleting = world.energy_flux(50.0, 50.0, 20.0, -7.0);
+        let b_nourishing = world.energy_flux(70.0, 50.0, 20.0, -7.0);
 
         // then
-        assert_eq!((a_nourishing, b_depleting), (20.0, -40.0));
-        assert_eq!((a_depleting, b_nourishing), (-40.0, 20.0));
-        assert_eq!(world.energy_flux(0.0, 0.0, 20.0), 0.0);
+        assert_eq!((a_nourishing, b_depleting), (20.0, -7.0));
+        assert_eq!((a_depleting, b_nourishing), (-7.0, 20.0));
+        assert_eq!(world.energy_flux(0.0, 0.0, 20.0, -7.0), 0.0);
     }
 
     #[test]

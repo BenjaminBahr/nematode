@@ -207,8 +207,9 @@ impl Recorder {
         )?;
         writeln!(
             self.file,
-            "nematode q_eat_rate={}, e_start={}, e_basal={}, v_max={}, w_max={}",
+            "nematode q_eat_rate={}, q_deplete_rate={}, e_start={}, e_basal={}, v_max={}, w_max={}",
             config.nematode.q_eat_rate,
+            config.nematode.q_deplete_rate,
             config.nematode.e_start,
             config.nematode.e_basal,
             config.nematode.v_max,

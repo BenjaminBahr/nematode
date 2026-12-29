@@ -147,6 +147,7 @@ mod tests {
     fn nematode_config() -> NematodeConfig {
         NematodeConfig {
             q_eat_rate: 20.0,
+            q_deplete_rate: -40.0,
             e_start: 100.0,
             e_max: 150.0,
             e_basal: 0.1,

@@ -83,6 +83,7 @@ impl Simulation {
             self.nematode.x,
             self.nematode.y,
             self.nematode.config.q_eat_rate,
+            self.nematode.config.q_deplete_rate,
         );
         let before = self.nematode.energy;
         let after = before + flux;
@@ -161,6 +162,7 @@ mod tests {
     fn nematode_config() -> NematodeConfig {
         NematodeConfig {
             q_eat_rate: 20.0,
+            q_deplete_rate: -40.0,
             e_start: 100.0,
             e_max: 150.0,
             e_basal: 0.1,
@@ -223,10 +225,11 @@ mod tests {
     }
 
     #[test]
-    fn depletion_is_double_and_causes_immediate_death() {
+    fn depletion_uses_configured_rate_and_causes_immediate_death() {
         // given
         let mut sim = sim(&world_config(), &nematode_config(), 1, 50.0, 50.0, 0.0);
-        sim.nematode.energy = 40.0;
+        sim.nematode.config.q_deplete_rate = -7.0;
+        sim.nematode.energy = 7.0;
         add_region(&mut sim.world, 50.0, 50.0, Chemical::A);
         sim.world.nourishing = Chemical::B;
 
@@ -236,7 +239,7 @@ mod tests {
         // then
         assert!(!sim.nematode.alive);
         assert_eq!(sim.nematode.energy, 0.0);
-        assert_eq!(gained, -40.0);
+        assert_eq!(gained, -7.0);
     }
 
     #[test]

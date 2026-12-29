@@ -44,8 +44,10 @@ impl Default for WorldConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NematodeConfig {
-    /// Nourishing chemical energy per tick; depletion is `-2 * q_eat_rate`.
+    /// Signed nourishing chemical energy per tick.
     pub q_eat_rate: f32,
+    /// Signed depleting chemical energy per tick; normally negative.
+    pub q_deplete_rate: f32,
     pub e_start: f32,
     pub e_max: f32,
     pub e_basal: f32,
@@ -60,6 +62,7 @@ impl Default for NematodeConfig {
     fn default() -> Self {
         NematodeConfig {
             q_eat_rate: 20.0,
+            q_deplete_rate: -40.0,
             e_start: 100.0,
             e_max: 1000.0,
             e_basal: 0.1,
@@ -266,6 +269,7 @@ mod tests {
         let path = temp_path("existing");
         let mut config = ConfigFile::default();
         config.world.region_radius = 7.5;
+        config.nematode.q_deplete_rate = -7.0;
         fs::write(&path, toml::to_string(&config).expect("serializes")).expect("writes");
 
         // when
@@ -273,6 +277,7 @@ mod tests {
 
         // then
         assert_eq!(loaded.world.region_radius, 7.5);
+        assert_eq!(loaded.nematode.q_deplete_rate, -7.0);
         fs::remove_file(&path).expect("cleans up");
     }
 
