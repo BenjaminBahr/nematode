@@ -2338,3 +2338,974 @@ Best: reached the cap at 10000 ticks; gained 2740.0 energy, ended with 861.2, tr
 | 9 | 10000 | 1809.4 | 209.1 | 10480.4 | 79% | cap |
 | 10 | 10000 | 1800.0 | 306.9 | 7945.5 | 68% | cap |
 
+
+---
+# Nematode evolution log
+# Selection: age, then net chemical energy gained.
+# age: ticks survived; gained: signed realized chemical energy change; final E: energy at end;
+# distance: actual path length; moving: fraction of ticks with speed > 0.
+
+## run 6 — seed 0
+world 400x400, regions A=5, B=5, radius=5, flip=1000..=2500
+nematode q_eat_rate=20, q_deplete_rate=-40, e_start=300, e_basal=1, v_max=4, w_max=0.1
+brain n_neurons=20, h_max=0.5
+evolution population=10000, n_elite=10, n_fresh=1000, w_init=0.5, w_mut=0.02
+max_ticks=10000
+
+## generation 0 — world seed 0
+max age 1794 (no cap) · mean 286 · at cap 0 (0.0%) · best net E 1640.0
+all-time best: generation 0 (world seed 0), age 1794 (no cap), gained 1640.0, final E -1.0
+genome checkpoint: records/genomes/best_run6_seed0_gen0000.toml
+
+Best: died at 1794 ticks; gained 1640.0 energy, ended with -1.0, travelled 2057.5 units, moving 94% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 1794 | 1640.0 | -1.0 | 2057.5 | 94% | died |
+| 2 | 1793 | 1529.8 | -0.9 | 410.5 | 33% | died |
+| 3 | 1729 | 1533.1 | -0.8 | 1534.0 | 87% | died |
+| 4 | 1566 | 1262.8 | -39.8 | 559.9 | 42% | died |
+| 5 | 1514 | 1220.0 | -27.9 | 683.7 | 79% | died |
+| 6 | 1510 | 1220.0 | -26.4 | 712.2 | 70% | died |
+| 7 | 1504 | 1200.0 | -23.6 | 264.7 | 49% | died |
+| 8 | 1497 | 1213.9 | -0.2 | 212.4 | 8% | died |
+| 9 | 1490 | 1221.3 | -0.6 | 411.0 | 24% | died |
+| 10 | 1447 | 1176.2 | -25.0 | 558.4 | 17% | died |
+
+## generation 1 — world seed 1
+max age 6369 (no cap) · mean 594 · at cap 0 (0.0%) · best net E 6163.8
+all-time best: generation 1 (world seed 1), age 6369 (no cap), gained 6163.8, final E -0.1
+genome checkpoint: records/genomes/best_run6_seed0_gen0001.toml
+
+Best: died at 6369 ticks; gained 6163.8 energy, ended with -0.1, travelled 1462.3 units, moving 32% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6369 | 6163.8 | -0.1 | 1462.3 | 32% | died |
+| 2 | 3921 | 3618.0 | -39.5 | 677.2 | 26% | died |
+| 3 | 2957 | 2788.4 | -1.0 | 1810.7 | 52% | died |
+| 4 | 2505 | 2273.4 | -10.0 | 1234.3 | 45% | died |
+| 5 | 2238 | 1970.0 | -0.4 | 632.7 | 34% | died |
+| 6 | 2188 | 1931.6 | -0.3 | 712.7 | 38% | died |
+| 7 | 2067 | 1811.1 | -0.1 | 716.2 | 29% | died |
+| 8 | 2056 | 1885.3 | -1.3 | 1797.6 | 66% | died |
+| 9 | 2051 | 1741.9 | -22.1 | 174.4 | 13% | died |
+| 10 | 2016 | 1729.2 | -0.1 | 178.5 | 10% | died |
+
+## generation 3 — world seed 3
+max age 5623 (no cap) · mean 971 · at cap 0 (0.0%) · best net E 5435.3
+all-time best: generation 1 (world seed 1), age 6369 (no cap), gained 6163.8, final E -0.1
+
+Best: died at 5623 ticks; gained 5435.3 energy, ended with -0.9, travelled 1503.1 units, moving 24% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5623 | 5435.3 | -0.9 | 1503.1 | 24% | died |
+| 2 | 4636 | 4434.0 | -1.1 | 1321.1 | 20% | died |
+| 3 | 3416 | 3286.4 | -1.2 | 2277.7 | 58% | died |
+| 4 | 3374 | 3216.8 | -0.1 | 2018.9 | 55% | died |
+| 5 | 3218 | 3044.3 | -0.9 | 1563.3 | 44% | died |
+| 6 | 3058 | 2888.6 | -0.7 | 1555.1 | 47% | died |
+| 7 | 3025 | 2820.1 | -0.8 | 1489.8 | 54% | died |
+| 8 | 2966 | 2816.5 | -1.0 | 1735.4 | 47% | died |
+| 9 | 2964 | 2684.5 | -17.8 | 627.3 | 24% | died |
+| 10 | 2913 | 2750.5 | -1.1 | 2029.0 | 52% | died |
+
+## generation 6 — world seed 6
+max age 5114 (no cap) · mean 1104 · at cap 0 (0.0%) · best net E 4852.1
+all-time best: generation 1 (world seed 1), age 6369 (no cap), gained 6163.8, final E -0.1
+
+Best: died at 5114 ticks; gained 4852.1 energy, ended with -21.9, travelled 898.8 units, moving 35% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5114 | 4852.1 | -21.9 | 898.8 | 35% | died |
+| 2 | 4307 | 4083.6 | -0.8 | 1079.2 | 27% | died |
+| 3 | 4303 | 4088.4 | -1.1 | 1148.7 | 21% | died |
+| 4 | 4296 | 4120.8 | -0.4 | 1670.8 | 26% | died |
+| 5 | 4145 | 3928.0 | -0.6 | 1059.9 | 18% | died |
+| 6 | 4119 | 3895.6 | -0.7 | 986.9 | 20% | died |
+| 7 | 4001 | 3775.3 | -0.2 | 862.0 | 16% | died |
+| 8 | 3826 | 3529.8 | -25.0 | 427.4 | 12% | died |
+| 9 | 3826 | 3525.7 | -25.0 | 361.1 | 11% | died |
+| 10 | 3826 | 3525.0 | -25.1 | 340.8 | 10% | died |
+
+## generation 9 — world seed 9
+max age 1802 (no cap) · mean 257 · at cap 0 (0.0%) · best net E 1596.4
+all-time best: generation 1 (world seed 1), age 6369 (no cap), gained 6163.8, final E -0.1
+
+Best: died at 1802 ticks; gained 1596.4 energy, ended with -0.9, travelled 1314.1 units, moving 60% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 1802 | 1596.4 | -0.9 | 1314.1 | 60% | died |
+| 2 | 1795 | 1574.8 | -0.3 | 1120.5 | 44% | died |
+| 3 | 1743 | 1493.8 | -15.9 | 975.2 | 57% | died |
+| 4 | 1715 | 1515.4 | -0.6 | 1092.0 | 45% | died |
+| 5 | 1699 | 1527.7 | -0.6 | 1600.8 | 66% | died |
+| 6 | 1659 | 1472.2 | -0.9 | 1387.5 | 46% | died |
+| 7 | 1616 | 1312.8 | -15.1 | 267.6 | 38% | died |
+| 8 | 1590 | 1400.6 | -1.0 | 1356.0 | 65% | died |
+| 9 | 1570 | 1306.5 | -38.2 | 961.5 | 39% | died |
+| 10 | 1518 | 1258.3 | -14.1 | 787.7 | 54% | died |
+
+## generation 11 — world seed 11
+max age 8056 (no cap) · mean 357 · at cap 0 (0.0%) · best net E 7855.3
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+genome checkpoint: records/genomes/best_run6_seed0_gen0011.toml
+
+Best: died at 8056 ticks; gained 7855.3 energy, ended with -0.8, travelled 1098.2 units, moving 13% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 8056 | 7855.3 | -0.8 | 1098.2 | 13% | died |
+| 2 | 6227 | 6020.5 | -1.3 | 1240.9 | 13% | died |
+| 3 | 5026 | 4807.3 | -0.5 | 1002.8 | 18% | died |
+| 4 | 4982 | 4757.7 | -0.9 | 1005.5 | 16% | died |
+| 5 | 4970 | 4756.5 | -0.4 | 1198.1 | 18% | died |
+| 6 | 4933 | 4716.6 | -0.0 | 1122.4 | 16% | died |
+| 7 | 4906 | 4674.8 | -0.1 | 945.3 | 14% | died |
+| 8 | 4898 | 4633.6 | -25.3 | 855.9 | 19% | died |
+| 9 | 4895 | 4673.0 | -1.1 | 1011.4 | 14% | died |
+| 10 | 4881 | 4679.9 | -0.6 | 961.6 | 16% | died |
+
+## generation 12 — world seed 12
+max age 6302 (no cap) · mean 818 · at cap 0 (0.0%) · best net E 6062.1
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+
+Best: died at 6302 ticks; gained 6062.1 energy, ended with -0.4, travelled 706.6 units, moving 13% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6302 | 6062.1 | -0.4 | 706.6 | 13% | died |
+| 2 | 6285 | 6027.4 | -1.7 | 709.4 | 13% | died |
+| 3 | 6261 | 6015.6 | -18.0 | 1050.2 | 16% | died |
+| 4 | 6239 | 5975.3 | -0.9 | 505.6 | 10% | died |
+| 5 | 6238 | 5998.9 | -1.1 | 857.5 | 17% | died |
+| 6 | 6207 | 5971.8 | -0.0 | 891.1 | 14% | died |
+| 7 | 4727 | 4508.4 | -0.8 | 1204.9 | 22% | died |
+| 8 | 4667 | 4452.2 | -0.4 | 1160.8 | 22% | died |
+| 9 | 4587 | 4378.7 | -0.1 | 1235.0 | 20% | died |
+| 10 | 4562 | 4356.7 | -0.2 | 1254.8 | 20% | died |
+
+## generation 15 — world seed 15
+max age 6370 (no cap) · mean 265 · at cap 0 (0.0%) · best net E 6328.8
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+
+Best: died at 6370 ticks; gained 6328.8 energy, ended with -0.3, travelled 2945.8 units, moving 32% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6370 | 6328.8 | -0.3 | 2945.8 | 32% | died |
+| 2 | 2970 | 2785.7 | -0.5 | 1256.3 | 27% | died |
+| 3 | 2937 | 2754.2 | -1.2 | 1277.5 | 26% | died |
+| 4 | 2898 | 2692.4 | -0.4 | 1049.5 | 28% | died |
+| 5 | 2886 | 2714.3 | -0.9 | 1527.9 | 28% | died |
+| 6 | 2864 | 2651.4 | -0.9 | 1105.5 | 26% | died |
+| 7 | 2850 | 2697.6 | -0.5 | 1476.9 | 30% | died |
+| 8 | 2849 | 2651.4 | -1.1 | 1223.8 | 37% | died |
+| 9 | 2845 | 2654.6 | -0.3 | 1319.7 | 26% | died |
+| 10 | 2829 | 2621.8 | -0.7 | 1147.8 | 30% | died |
+
+## generation 18 — world seed 18
+max age 3738 (no cap) · mean 328 · at cap 0 (0.0%) · best net E 3591.7
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+
+Best: died at 3738 ticks; gained 3591.7 energy, ended with -0.1, travelled 1906.1 units, moving 31% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 3738 | 3591.7 | -0.1 | 1906.1 | 31% | died |
+| 2 | 3489 | 3334.5 | -0.1 | 1618.9 | 28% | died |
+| 3 | 3433 | 3259.4 | -0.4 | 1858.3 | 54% | died |
+| 4 | 3408 | 3264.5 | -0.8 | 1676.7 | 30% | died |
+| 5 | 3325 | 3188.6 | -0.6 | 1967.4 | 36% | died |
+| 6 | 3320 | 3189.3 | -0.8 | 1683.6 | 23% | died |
+| 7 | 3320 | 3136.6 | -0.9 | 1211.4 | 26% | died |
+| 8 | 3319 | 3187.5 | -0.6 | 1901.0 | 27% | died |
+| 9 | 3318 | 3168.3 | -0.8 | 1864.9 | 33% | died |
+| 10 | 3316 | 3083.1 | -1.3 | 789.8 | 20% | died |
+
+## generation 21 — world seed 21
+max age 7158 (no cap) · mean 449 · at cap 0 (0.0%) · best net E 6986.6
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+
+Best: died at 7158 ticks; gained 6986.6 energy, ended with -35.1, travelled 2120.8 units, moving 23% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7158 | 6986.6 | -35.1 | 2120.8 | 23% | died |
+| 2 | 7135 | 6997.8 | -9.1 | 2041.6 | 27% | died |
+| 3 | 7125 | 7049.5 | -0.3 | 2586.7 | 23% | died |
+| 4 | 6959 | 6706.1 | -25.0 | 1076.6 | 14% | died |
+| 5 | 6357 | 6213.3 | -0.2 | 1909.7 | 23% | died |
+| 6 | 6353 | 6214.8 | -1.1 | 2070.1 | 22% | died |
+| 7 | 5887 | 5697.3 | -1.3 | 1245.0 | 14% | died |
+| 8 | 5782 | 5576.3 | -25.0 | 1373.9 | 16% | died |
+| 9 | 5308 | 5172.0 | -0.4 | 2246.9 | 40% | died |
+| 10 | 4410 | 4212.4 | -0.2 | 1476.2 | 29% | died |
+
+## generation 24 — world seed 24
+max age 5630 (no cap) · mean 248 · at cap 0 (0.0%) · best net E 5445.1
+all-time best: generation 11 (world seed 11), age 8056 (no cap), gained 7855.3, final E -0.8
+
+Best: died at 5630 ticks; gained 5445.1 energy, ended with -1.2, travelled 1427.6 units, moving 23% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5630 | 5445.1 | -1.2 | 1427.6 | 23% | died |
+| 2 | 3538 | 3293.7 | -0.3 | 855.5 | 39% | died |
+| 3 | 3527 | 3315.8 | -1.3 | 1051.1 | 32% | died |
+| 4 | 3497 | 3311.5 | -0.1 | 1298.1 | 30% | died |
+| 5 | 3486 | 3296.0 | -1.2 | 1281.6 | 31% | died |
+| 6 | 3480 | 3282.5 | -0.1 | 1203.3 | 28% | died |
+| 7 | 3428 | 3222.9 | -1.3 | 1250.7 | 35% | died |
+| 8 | 3420 | 3247.8 | -0.0 | 1423.1 | 27% | died |
+| 9 | 3409 | 3257.6 | -1.2 | 1698.3 | 42% | died |
+| 10 | 3404 | 3182.7 | -0.6 | 1044.8 | 27% | died |
+
+## generation 27 — world seed 27
+max age 10000 (cap) · mean 729 · at cap 1 (0.0%) · best net E 10003.8
+all-time best: generation 27 (world seed 27), age 10000 (cap), gained 10003.8, final E 107.5
+genome checkpoint: records/genomes/best_run6_seed0_gen0027.toml
+
+Best: reached the cap at 10000 ticks; gained 10003.8 energy, ended with 107.5, travelled 2335.7 units, moving 28% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 10003.8 | 107.5 | 2335.7 | 28% | cap |
+| 2 | 8607 | 8623.2 | -0.2 | 3674.9 | 23% | died |
+| 3 | 8474 | 8267.3 | -0.0 | 1173.0 | 12% | died |
+| 4 | 6200 | 6090.9 | -0.2 | 2189.6 | 23% | died |
+| 5 | 6195 | 6024.6 | -1.0 | 1634.9 | 23% | died |
+| 6 | 6156 | 5972.0 | -0.2 | 1314.8 | 21% | died |
+| 7 | 6130 | 6003.2 | -0.7 | 1869.3 | 23% | died |
+| 8 | 6125 | 6069.7 | -0.8 | 2762.0 | 28% | died |
+| 9 | 6119 | 5948.6 | -0.2 | 1297.2 | 17% | died |
+| 10 | 6118 | 6003.2 | -0.7 | 2207.9 | 32% | died |
+
+## generation 30 — world seed 30
+max age 7434 (no cap) · mean 397 · at cap 0 (0.0%) · best net E 7387.3
+all-time best: generation 27 (world seed 27), age 10000 (cap), gained 10003.8, final E 107.5
+
+Best: died at 7434 ticks; gained 7387.3 energy, ended with -0.2, travelled 2921.3 units, moving 26% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7434 | 7387.3 | -0.2 | 2921.3 | 26% | died |
+| 2 | 7377 | 7269.5 | -0.6 | 2127.0 | 20% | died |
+| 3 | 7341 | 7227.3 | -1.3 | 2222.5 | 23% | died |
+| 4 | 7221 | 6994.7 | -0.6 | 1070.8 | 17% | died |
+| 5 | 5767 | 5622.2 | -0.9 | 1985.2 | 23% | died |
+| 6 | 5655 | 5548.8 | -0.2 | 2111.2 | 27% | died |
+| 7 | 5574 | 5426.3 | -4.3 | 1919.7 | 17% | died |
+| 8 | 5478 | 5286.3 | -5.6 | 1348.4 | 17% | died |
+| 9 | 3385 | 3126.1 | -0.3 | 709.1 | 25% | died |
+| 10 | 3372 | 3187.2 | -1.1 | 1389.4 | 29% | died |
+
+## generation 33 — world seed 33
+max age 7139 (no cap) · mean 299 · at cap 0 (0.0%) · best net E 6939.0
+all-time best: generation 27 (world seed 27), age 10000 (cap), gained 10003.8, final E 107.5
+
+Best: died at 7139 ticks; gained 6939.0 energy, ended with -1.1, travelled 1358.7 units, moving 20% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7139 | 6939.0 | -1.1 | 1358.7 | 20% | died |
+| 2 | 7015 | 6762.4 | -1.2 | 872.4 | 19% | died |
+| 3 | 6995 | 6811.8 | -1.1 | 1679.2 | 22% | died |
+| 4 | 5934 | 5715.7 | -0.3 | 1071.5 | 19% | died |
+| 5 | 5707 | 5515.5 | -0.6 | 1355.0 | 16% | died |
+| 6 | 5556 | 5281.5 | -10.0 | 659.1 | 16% | died |
+| 7 | 5338 | 5034.4 | -25.0 | 365.5 | 10% | died |
+| 8 | 3910 | 3718.2 | -1.1 | 1402.1 | 28% | died |
+| 9 | 3868 | 3650.6 | -0.5 | 1131.1 | 24% | died |
+| 10 | 3834 | 3613.4 | -0.8 | 1013.7 | 23% | died |
+
+## generation 35 — world seed 35
+max age 10000 (cap) · mean 332 · at cap 1 (0.0%) · best net E 10143.8
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+genome checkpoint: records/genomes/best_run6_seed0_gen0035.toml
+
+Best: reached the cap at 10000 ticks; gained 10143.8 energy, ended with 299.2, travelled 1809.9 units, moving 26% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 10143.8 | 299.2 | 1809.9 | 26% | cap |
+| 2 | 6432 | 6259.1 | -0.4 | 1647.9 | 30% | died |
+| 3 | 6366 | 6122.6 | -1.3 | 843.4 | 20% | died |
+| 4 | 4852 | 4673.8 | -0.2 | 1515.4 | 21% | died |
+| 5 | 4602 | 4404.4 | -33.2 | 1687.5 | 34% | died |
+| 6 | 4470 | 4186.7 | -25.1 | 577.5 | 17% | died |
+| 7 | 3891 | 3713.5 | -0.1 | 1545.2 | 26% | died |
+| 8 | 3872 | 3674.1 | -0.9 | 1044.7 | 31% | died |
+| 9 | 3840 | 3626.9 | -0.2 | 840.1 | 23% | died |
+| 10 | 3831 | 3633.2 | -0.9 | 1274.6 | 27% | died |
+
+## generation 36 — world seed 36
+max age 1446 (no cap) · mean 63 · at cap 0 (0.0%) · best net E 1231.7
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 1446 ticks; gained 1231.7 energy, ended with -27.2, travelled 1798.4 units, moving 85% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 1446 | 1231.7 | -27.2 | 1798.4 | 85% | died |
+| 2 | 1264 | 949.0 | -25.0 | 170.5 | 19% | died |
+| 3 | 1264 | 947.8 | -25.0 | 144.4 | 10% | died |
+| 4 | 1264 | 945.7 | -25.0 | 117.7 | 8% | died |
+| 5 | 1264 | 945.6 | -25.0 | 115.8 | 10% | died |
+| 6 | 873 | 840.0 | -0.4 | 2723.9 | 98% | died |
+| 7 | 814 | 600.0 | -14.8 | 1280.7 | 71% | died |
+| 8 | 786 | 600.0 | -1.1 | 1473.5 | 92% | died |
+| 9 | 693 | 460.0 | -1.0 | 937.4 | 94% | died |
+| 10 | 645 | 520.0 | -0.3 | 1925.3 | 96% | died |
+
+## generation 39 — world seed 39
+max age 1779 (no cap) · mean 83 · at cap 0 (0.0%) · best net E 1636.4
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 1779 ticks; gained 1636.4 energy, ended with -0.2, travelled 2478.0 units, moving 96% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 1779 | 1636.4 | -0.2 | 2478.0 | 96% | died |
+| 2 | 1757 | 1632.5 | -1.2 | 2636.2 | 94% | died |
+| 3 | 1740 | 1622.6 | -0.8 | 2638.9 | 91% | died |
+| 4 | 1568 | 1364.2 | -25.8 | 1936.3 | 87% | died |
+| 5 | 1515 | 1317.3 | -0.8 | 1547.2 | 80% | died |
+| 6 | 1502 | 1331.7 | -1.0 | 1786.9 | 67% | died |
+| 7 | 1467 | 1253.4 | -0.6 | 1560.6 | 91% | died |
+| 8 | 1459 | 1261.9 | -17.5 | 1887.0 | 89% | died |
+| 9 | 1360 | 1147.4 | -25.1 | 1770.1 | 91% | died |
+| 10 | 1349 | 1170.1 | -13.7 | 2023.2 | 93% | died |
+
+## generation 42 — world seed 42
+max age 7361 (no cap) · mean 314 · at cap 0 (0.0%) · best net E 7280.2
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 7361 ticks; gained 7280.2 energy, ended with -37.6, travelled 5012.5 units, moving 87% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7361 | 7280.2 | -37.6 | 5012.5 | 87% | died |
+| 2 | 4782 | 4688.4 | -35.0 | 4107.5 | 83% | died |
+| 3 | 4737 | 4632.6 | -0.2 | 3652.5 | 83% | died |
+| 4 | 4635 | 4540.7 | -1.1 | 3728.8 | 86% | died |
+| 5 | 4434 | 4328.7 | -38.5 | 3634.3 | 76% | died |
+| 6 | 4347 | 4239.0 | -20.0 | 3704.5 | 85% | died |
+| 7 | 4310 | 4142.4 | -27.4 | 3036.3 | 80% | died |
+| 8 | 4264 | 4340.7 | -7.3 | 5502.4 | 74% | died |
+| 9 | 4261 | 4236.1 | -3.8 | 4277.6 | 83% | died |
+| 10 | 4222 | 3986.2 | -25.0 | 1642.2 | 73% | died |
+
+## generation 45 — world seed 45
+max age 6279 (no cap) · mean 410 · at cap 0 (0.0%) · best net E 6322.4
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 6279 ticks; gained 6322.4 energy, ended with -15.3, travelled 6005.7 units, moving 82% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6279 | 6322.4 | -15.3 | 6005.7 | 82% | died |
+| 2 | 6157 | 6018.1 | -35.2 | 3456.8 | 63% | died |
+| 3 | 6129 | 5904.0 | -38.7 | 2265.3 | 62% | died |
+| 4 | 4767 | 4698.7 | -0.3 | 3993.2 | 88% | died |
+| 5 | 4536 | 4457.9 | -31.3 | 4021.0 | 85% | died |
+| 6 | 4288 | 4250.8 | -1.1 | 4097.5 | 90% | died |
+| 7 | 4177 | 3960.2 | -30.2 | 2280.3 | 84% | died |
+| 8 | 4174 | 3920.7 | -25.0 | 1524.6 | 82% | died |
+| 9 | 4174 | 3914.2 | -25.1 | 1544.5 | 84% | died |
+| 10 | 4174 | 3906.2 | -25.0 | 1189.4 | 50% | died |
+
+## generation 48 — world seed 48
+max age 4556 (no cap) · mean 308 · at cap 0 (0.0%) · best net E 4565.5
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 4556 ticks; gained 4565.5 energy, ended with -1.0, travelled 4664.9 units, moving 83% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4556 | 4565.5 | -1.0 | 4664.9 | 83% | died |
+| 2 | 4451 | 4374.6 | -35.7 | 4222.6 | 84% | died |
+| 3 | 3640 | 3495.6 | -1.2 | 2783.6 | 89% | died |
+| 4 | 3595 | 3436.9 | -17.3 | 2945.9 | 90% | died |
+| 5 | 3262 | 3020.4 | -33.2 | 1871.9 | 89% | died |
+| 6 | 3258 | 3113.7 | -25.0 | 2891.2 | 86% | died |
+| 7 | 3258 | 3042.9 | -25.1 | 2058.5 | 90% | died |
+| 8 | 3258 | 3028.7 | -25.0 | 1713.1 | 58% | died |
+| 9 | 3258 | 3027.9 | -25.0 | 1824.9 | 94% | died |
+| 10 | 3258 | 3021.0 | -25.0 | 1610.8 | 75% | died |
+
+## generation 51 — world seed 51
+max age 3467 (no cap) · mean 309 · at cap 0 (0.0%) · best net E 3414.7
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 3467 ticks; gained 3414.7 energy, ended with -1.0, travelled 3603.3 units, moving 83% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 3467 | 3414.7 | -1.0 | 3603.3 | 83% | died |
+| 2 | 2990 | 2815.0 | -0.8 | 2082.1 | 76% | died |
+| 3 | 2916 | 2761.3 | -25.1 | 2478.9 | 70% | died |
+| 4 | 1969 | 1800.0 | -0.4 | 1867.1 | 93% | died |
+| 5 | 1956 | 1748.2 | -0.9 | 1394.6 | 90% | died |
+| 6 | 1933 | 1766.7 | -0.7 | 1999.3 | 90% | died |
+| 7 | 1919 | 1717.0 | -0.8 | 1639.9 | 90% | died |
+| 8 | 1916 | 1726.8 | -0.7 | 1794.5 | 94% | died |
+| 9 | 1836 | 1635.7 | -1.0 | 1508.7 | 88% | died |
+| 10 | 1835 | 1724.7 | -0.7 | 2802.6 | 98% | died |
+
+## generation 54 — world seed 54
+max age 5374 (no cap) · mean 463 · at cap 0 (0.0%) · best net E 5325.6
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 5374 ticks; gained 5325.6 energy, ended with -0.8, travelled 4152.1 units, moving 88% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5374 | 5325.6 | -0.8 | 4152.1 | 88% | died |
+| 2 | 5335 | 5214.5 | -1.2 | 3414.9 | 89% | died |
+| 3 | 4273 | 4234.8 | -0.5 | 4315.7 | 95% | died |
+| 4 | 4114 | 4009.0 | -0.6 | 3377.4 | 88% | died |
+| 5 | 4084 | 4000.3 | -0.8 | 3116.3 | 93% | died |
+| 6 | 4080 | 4042.8 | -1.4 | 3686.9 | 91% | died |
+| 7 | 4075 | 4019.5 | -0.0 | 3857.5 | 84% | died |
+| 8 | 4067 | 3931.3 | -32.6 | 3368.5 | 90% | died |
+| 9 | 3994 | 3922.4 | -0.1 | 3638.9 | 89% | died |
+| 10 | 3971 | 3853.6 | -0.8 | 3306.1 | 91% | died |
+
+## generation 57 — world seed 57
+max age 8097 (no cap) · mean 312 · at cap 0 (0.0%) · best net E 8396.8
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 8097 ticks; gained 8396.8 energy, ended with -0.6, travelled 9159.0 units, moving 90% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 8097 | 8396.8 | -0.6 | 9159.0 | 90% | died |
+| 2 | 4618 | 4558.4 | -1.1 | 3876.5 | 81% | died |
+| 3 | 4617 | 4624.9 | -0.6 | 4850.8 | 90% | died |
+| 4 | 4614 | 4502.7 | -0.9 | 3542.4 | 93% | died |
+| 5 | 4437 | 4329.4 | -0.9 | 3403.4 | 88% | died |
+| 6 | 4388 | 4363.0 | -19.3 | 4720.5 | 91% | died |
+| 7 | 4374 | 4348.2 | -0.8 | 4201.2 | 84% | died |
+| 8 | 4268 | 4087.9 | -0.8 | 2222.7 | 73% | died |
+| 9 | 4151 | 4050.8 | -0.6 | 3119.5 | 73% | died |
+| 10 | 4012 | 3886.7 | -14.3 | 3092.2 | 85% | died |
+
+## generation 60 — world seed 60
+max age 5300 (no cap) · mean 321 · at cap 0 (0.0%) · best net E 5158.0
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 5300 ticks; gained 5158.0 energy, ended with -1.0, travelled 2634.8 units, moving 53% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5300 | 5158.0 | -1.0 | 2634.8 | 53% | died |
+| 2 | 4567 | 4457.6 | -24.6 | 3823.6 | 85% | died |
+| 3 | 4530 | 4514.0 | -8.7 | 4907.5 | 93% | died |
+| 4 | 4525 | 4418.3 | -12.8 | 3511.9 | 86% | died |
+| 5 | 4485 | 4266.3 | -11.5 | 1743.5 | 70% | died |
+| 6 | 4461 | 4194.6 | -39.7 | 1578.0 | 87% | died |
+| 7 | 4459 | 4312.8 | -25.1 | 3127.9 | 92% | died |
+| 8 | 4459 | 4195.7 | -25.1 | 1266.6 | 58% | died |
+| 9 | 4459 | 4177.1 | -25.1 | 933.7 | 49% | died |
+| 10 | 3726 | 3844.3 | -0.8 | 6037.6 | 93% | died |
+
+## generation 63 — world seed 63
+max age 6976 (no cap) · mean 412 · at cap 0 (0.0%) · best net E 7070.7
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 6976 ticks; gained 7070.7 energy, ended with -0.8, travelled 6386.8 units, moving 92% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6976 | 7070.7 | -0.8 | 6386.8 | 92% | died |
+| 2 | 3478 | 3389.3 | -0.8 | 3295.4 | 84% | died |
+| 3 | 3441 | 3325.5 | -0.3 | 3200.1 | 90% | died |
+| 4 | 3411 | 3400.7 | -0.5 | 4205.4 | 90% | died |
+| 5 | 3405 | 3266.2 | -0.2 | 2765.3 | 84% | died |
+| 6 | 3379 | 3268.8 | -32.4 | 3480.1 | 89% | died |
+| 7 | 3370 | 3371.1 | -0.7 | 4273.3 | 89% | died |
+| 8 | 3361 | 3243.5 | -0.9 | 2978.9 | 89% | died |
+| 9 | 3357 | 3371.2 | -0.1 | 4512.6 | 91% | died |
+| 10 | 3264 | 3149.1 | -13.3 | 3083.8 | 83% | died |
+
+## generation 66 — world seed 66
+max age 7746 (no cap) · mean 467 · at cap 0 (0.0%) · best net E 7861.7
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 7746 ticks; gained 7861.7 energy, ended with -0.4, travelled 6564.6 units, moving 85% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7746 | 7861.7 | -0.4 | 6564.6 | 85% | died |
+| 2 | 6342 | 6316.9 | -0.7 | 4643.9 | 87% | died |
+| 3 | 6230 | 6319.7 | -0.9 | 5850.1 | 86% | died |
+| 4 | 6126 | 6045.3 | -0.0 | 3642.2 | 84% | died |
+| 5 | 5861 | 5737.5 | -38.8 | 3823.7 | 79% | died |
+| 6 | 5699 | 5654.3 | -25.2 | 4404.4 | 75% | died |
+| 7 | 4662 | 4611.0 | -0.4 | 3733.5 | 80% | died |
+| 8 | 4611 | 4478.3 | -0.6 | 2755.9 | 76% | died |
+| 9 | 4594 | 4582.8 | -0.7 | 4317.8 | 86% | died |
+| 10 | 4587 | 4530.1 | -0.9 | 3643.5 | 77% | died |
+
+## generation 69 — world seed 69
+max age 2923 (no cap) · mean 278 · at cap 0 (0.0%) · best net E 2928.5
+all-time best: generation 35 (world seed 35), age 10000 (cap), gained 10143.8, final E 299.2
+
+Best: died at 2923 ticks; gained 2928.5 energy, ended with -0.5, travelled 4339.4 units, moving 96% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 2923 | 2928.5 | -0.5 | 4339.4 | 96% | died |
+| 2 | 2444 | 2338.7 | -7.1 | 2910.4 | 89% | died |
+| 3 | 2410 | 2374.8 | -1.2 | 3660.8 | 96% | died |
+| 4 | 2332 | 2192.8 | -10.9 | 2474.4 | 81% | died |
+| 5 | 2161 | 1962.8 | -25.5 | 1915.0 | 71% | died |
+| 6 | 1935 | 1756.6 | -1.0 | 1920.1 | 93% | died |
+| 7 | 1889 | 1662.2 | -1.0 | 1411.1 | 92% | died |
+| 8 | 1881 | 1660.6 | -0.2 | 1461.1 | 93% | died |
+| 9 | 1865 | 1696.2 | -0.2 | 1948.8 | 88% | died |
+| 10 | 1863 | 1701.6 | -0.7 | 2052.6 | 93% | died |
+
+## generation 70 — world seed 70
+max age 10000 (cap) · mean 284 · at cap 1 (0.0%) · best net E 11292.9
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+genome checkpoint: records/genomes/best_run6_seed0_gen0070.toml
+
+Best: reached the cap at 10000 ticks; gained 11292.9 energy, ended with 999.0, travelled 9437.0 units, moving 82% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 11292.9 | 999.0 | 9437.0 | 82% | cap |
+| 2 | 5249 | 5248.1 | -0.3 | 4696.8 | 84% | died |
+| 3 | 5179 | 5115.0 | -0.5 | 3759.7 | 80% | died |
+| 4 | 4447 | 4545.2 | -0.8 | 5785.6 | 93% | died |
+| 5 | 4033 | 3905.0 | -0.9 | 3061.7 | 87% | died |
+| 6 | 3971 | 3852.6 | -6.3 | 3251.2 | 85% | died |
+| 7 | 3913 | 3785.5 | -0.0 | 2956.1 | 83% | died |
+| 8 | 3880 | 3751.6 | -0.6 | 2904.0 | 87% | died |
+| 9 | 3852 | 3869.0 | -0.7 | 4723.6 | 93% | died |
+| 10 | 3838 | 3698.2 | -0.3 | 2672.2 | 84% | died |
+
+## generation 72 — world seed 72
+max age 4530 (no cap) · mean 429 · at cap 0 (0.0%) · best net E 4594.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 4530 ticks; gained 4594.1 energy, ended with -0.5, travelled 5481.5 units, moving 90% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4530 | 4594.1 | -0.5 | 5481.5 | 90% | died |
+| 2 | 4516 | 4518.4 | -0.6 | 4573.4 | 82% | died |
+| 3 | 4451 | 4454.7 | -0.9 | 4470.6 | 84% | died |
+| 4 | 4386 | 4330.4 | -0.8 | 4077.5 | 83% | died |
+| 5 | 4376 | 4368.9 | -1.3 | 4515.3 | 83% | died |
+| 6 | 4342 | 4356.8 | -0.2 | 4686.5 | 83% | died |
+| 7 | 4229 | 4204.8 | -8.6 | 4372.4 | 83% | died |
+| 8 | 4177 | 4115.5 | -0.3 | 3818.1 | 88% | died |
+| 9 | 4137 | 4131.7 | -11.8 | 4641.9 | 80% | died |
+| 10 | 4086 | 4003.0 | -2.9 | 3593.9 | 79% | died |
+
+## generation 75 — world seed 75
+max age 6423 (no cap) · mean 328 · at cap 0 (0.0%) · best net E 6645.8
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 6423 ticks; gained 6645.8 energy, ended with -0.1, travelled 7407.7 units, moving 79% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6423 | 6645.8 | -0.1 | 7407.7 | 79% | died |
+| 2 | 5305 | 5253.6 | -0.1 | 3958.7 | 85% | died |
+| 3 | 5227 | 5199.4 | -27.2 | 4578.4 | 77% | died |
+| 4 | 3349 | 3275.2 | -0.2 | 3332.7 | 84% | died |
+| 5 | 3226 | 3210.1 | -0.3 | 3867.4 | 83% | died |
+| 6 | 2887 | 2712.0 | -8.7 | 2101.4 | 67% | died |
+| 7 | 2833 | 2656.6 | -20.3 | 2288.4 | 80% | died |
+| 8 | 2830 | 2644.0 | -25.0 | 2144.5 | 70% | died |
+| 9 | 2711 | 2591.5 | -0.0 | 2644.9 | 80% | died |
+| 10 | 2668 | 2508.9 | -34.7 | 2556.9 | 81% | died |
+
+## generation 78 — world seed 78
+max age 8129 (no cap) · mean 339 · at cap 0 (0.0%) · best net E 8249.3
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 8129 ticks; gained 8249.3 energy, ended with -24.8, travelled 6997.8 units, moving 83% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 8129 | 8249.3 | -24.8 | 6997.8 | 83% | died |
+| 2 | 4598 | 4550.0 | -0.5 | 3821.0 | 75% | died |
+| 3 | 4392 | 4288.8 | -28.0 | 3750.3 | 89% | died |
+| 4 | 4345 | 4345.9 | -0.6 | 4341.5 | 89% | died |
+| 5 | 4281 | 4248.7 | -0.7 | 4050.2 | 85% | died |
+| 6 | 4258 | 4142.4 | -36.4 | 3274.8 | 76% | died |
+| 7 | 4189 | 3984.7 | -10.6 | 1861.9 | 87% | died |
+| 8 | 4173 | 4156.3 | -1.0 | 4245.3 | 82% | died |
+| 9 | 4171 | 4069.6 | -36.0 | 3593.4 | 79% | died |
+| 10 | 4144 | 4009.7 | -35.5 | 3042.8 | 78% | died |
+
+## generation 81 — world seed 81
+max age 3680 (no cap) · mean 276 · at cap 0 (0.0%) · best net E 3563.6
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 3680 ticks; gained 3563.6 energy, ended with -21.1, travelled 2999.5 units, moving 69% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 3680 | 3563.6 | -21.1 | 2999.5 | 69% | died |
+| 2 | 2835 | 2847.3 | -1.1 | 4219.1 | 84% | died |
+| 3 | 2732 | 2584.1 | -1.1 | 2039.7 | 62% | died |
+| 4 | 2468 | 2352.8 | -28.1 | 3043.1 | 81% | died |
+| 5 | 2019 | 1855.9 | -0.3 | 2159.3 | 86% | died |
+| 6 | 1968 | 1786.7 | -1.0 | 1916.0 | 79% | died |
+| 7 | 1904 | 1775.9 | -0.3 | 2428.6 | 89% | died |
+| 8 | 1895 | 1695.2 | -1.1 | 1653.3 | 83% | died |
+| 9 | 1888 | 1754.9 | -0.1 | 2353.6 | 86% | died |
+| 10 | 1887 | 1690.7 | -0.2 | 1615.3 | 74% | died |
+
+## generation 84 — world seed 84
+max age 4172 (no cap) · mean 463 · at cap 0 (0.0%) · best net E 4210.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 4172 ticks; gained 4210.1 energy, ended with -0.4, travelled 4431.0 units, moving 67% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 4172 | 4210.1 | -0.4 | 4431.0 | 67% | died |
+| 2 | 3900 | 3874.9 | -1.0 | 3967.3 | 76% | died |
+| 3 | 3826 | 3780.8 | -13.1 | 3974.9 | 72% | died |
+| 4 | 3762 | 3741.4 | -1.2 | 3961.1 | 86% | died |
+| 5 | 3274 | 3288.0 | -1.0 | 3951.5 | 59% | died |
+| 6 | 2831 | 2941.5 | -1.1 | 5400.2 | 91% | died |
+| 7 | 2507 | 2436.0 | -0.2 | 2969.5 | 58% | died |
+| 8 | 2449 | 2461.3 | -0.4 | 4097.1 | 81% | died |
+| 9 | 2448 | 2293.0 | -0.4 | 2086.9 | 58% | died |
+| 10 | 2446 | 2439.6 | -1.1 | 4025.9 | 86% | died |
+
+## generation 87 — world seed 87
+max age 7852 (no cap) · mean 404 · at cap 0 (0.0%) · best net E 7740.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 7852 ticks; gained 7740.1 energy, ended with -25.1, travelled 3557.5 units, moving 61% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7852 | 7740.1 | -25.1 | 3557.5 | 61% | died |
+| 2 | 5277 | 5432.0 | -31.7 | 6985.6 | 84% | died |
+| 3 | 5027 | 4872.4 | -0.2 | 2408.9 | 59% | died |
+| 4 | 4948 | 4906.1 | -24.4 | 4151.5 | 62% | died |
+| 5 | 4930 | 5028.8 | -4.9 | 6002.8 | 83% | died |
+| 6 | 4920 | 5080.2 | -25.0 | 6691.9 | 80% | died |
+| 7 | 4920 | 4740.9 | -25.1 | 2495.1 | 61% | died |
+| 8 | 4920 | 4720.9 | -25.1 | 2045.5 | 54% | died |
+| 9 | 4697 | 4777.6 | -1.2 | 5322.0 | 77% | died |
+| 10 | 4230 | 4237.7 | -16.0 | 4472.1 | 65% | died |
+
+## generation 90 — world seed 90
+max age 5051 (no cap) · mean 304 · at cap 0 (0.0%) · best net E 4981.9
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 5051 ticks; gained 4981.9 energy, ended with -1.1, travelled 3614.0 units, moving 71% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5051 | 4981.9 | -1.1 | 3614.0 | 71% | died |
+| 2 | 3860 | 3785.5 | -1.1 | 3550.6 | 84% | died |
+| 3 | 3719 | 3675.3 | -0.8 | 3836.7 | 84% | died |
+| 4 | 3710 | 3692.8 | -0.8 | 4203.7 | 83% | died |
+| 5 | 3682 | 3593.3 | -0.4 | 3195.8 | 74% | died |
+| 6 | 3660 | 3770.5 | -1.0 | 5355.3 | 89% | died |
+| 7 | 3509 | 3515.4 | -0.6 | 4333.0 | 89% | died |
+| 8 | 3468 | 3339.1 | -0.1 | 2622.7 | 81% | died |
+| 9 | 3442 | 3339.7 | -0.9 | 2935.4 | 81% | died |
+| 10 | 3358 | 3297.2 | -0.8 | 3587.1 | 90% | died |
+
+## generation 93 — world seed 93
+max age 6137 (no cap) · mean 390 · at cap 0 (0.0%) · best net E 6016.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 6137 ticks; gained 6016.1 energy, ended with -0.2, travelled 3074.7 units, moving 68% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6137 | 6016.1 | -0.2 | 3074.7 | 68% | died |
+| 2 | 6021 | 6031.3 | -0.6 | 4667.6 | 85% | died |
+| 3 | 4691 | 4772.8 | -0.2 | 5507.8 | 77% | died |
+| 4 | 4632 | 4661.1 | -33.2 | 5430.0 | 90% | died |
+| 5 | 4601 | 4595.3 | -1.0 | 4220.4 | 83% | died |
+| 6 | 4533 | 4499.1 | -0.2 | 4118.9 | 95% | died |
+| 7 | 4520 | 4448.6 | -15.4 | 4047.0 | 85% | died |
+| 8 | 4512 | 4527.1 | -0.3 | 4476.3 | 88% | died |
+| 9 | 4481 | 4479.3 | -0.2 | 4304.6 | 82% | died |
+| 10 | 4463 | 4451.9 | -39.4 | 4791.2 | 82% | died |
+
+## generation 96 — world seed 96
+max age 9451 (no cap) · mean 572 · at cap 0 (0.0%) · best net E 9824.9
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 9451 ticks; gained 9824.9 energy, ended with -1.2, travelled 9917.8 units, moving 86% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 9451 | 9824.9 | -1.2 | 9917.8 | 86% | died |
+| 2 | 7317 | 7524.5 | -17.7 | 7375.1 | 80% | died |
+| 3 | 7214 | 7242.0 | -0.1 | 5360.2 | 79% | died |
+| 4 | 5927 | 5897.0 | -0.4 | 4289.4 | 80% | died |
+| 5 | 5470 | 5826.6 | -0.5 | 8915.2 | 91% | died |
+| 6 | 4045 | 4124.9 | -0.6 | 4899.1 | 76% | died |
+| 7 | 3993 | 3946.5 | -0.8 | 3304.6 | 73% | died |
+| 8 | 3928 | 3930.1 | -0.0 | 4200.2 | 80% | died |
+| 9 | 3918 | 3883.4 | -0.1 | 4038.2 | 88% | died |
+| 10 | 3903 | 3955.3 | -1.2 | 4822.2 | 83% | died |
+
+## generation 99 — world seed 99
+max age 7742 (no cap) · mean 270 · at cap 0 (0.0%) · best net E 7798.8
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 7742 ticks; gained 7798.8 energy, ended with -0.1, travelled 5648.8 units, moving 70% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7742 | 7798.8 | -0.1 | 5648.8 | 70% | died |
+| 2 | 3873 | 3821.0 | -18.4 | 3837.2 | 76% | died |
+| 3 | 3300 | 3338.1 | -0.9 | 4310.4 | 90% | died |
+| 4 | 3197 | 3122.1 | -0.6 | 3219.8 | 68% | died |
+| 5 | 3120 | 3071.1 | -0.1 | 3452.7 | 82% | died |
+| 6 | 3106 | 2973.7 | -0.7 | 2497.4 | 67% | died |
+| 7 | 3095 | 2991.5 | -1.2 | 2907.5 | 74% | died |
+| 8 | 3092 | 2960.3 | -34.9 | 2839.8 | 68% | died |
+| 9 | 3088 | 2985.3 | -0.5 | 2896.7 | 68% | died |
+| 10 | 3088 | 2984.6 | -0.3 | 2970.0 | 71% | died |
+
+## generation 102 — world seed 102
+max age 7619 (no cap) · mean 576 · at cap 0 (0.0%) · best net E 7794.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 7619 ticks; gained 7794.1 energy, ended with -0.9, travelled 6712.7 units, moving 89% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7619 | 7794.1 | -0.9 | 6712.7 | 89% | died |
+| 2 | 7396 | 7616.8 | -19.7 | 8285.4 | 80% | died |
+| 3 | 7373 | 7396.6 | -3.4 | 5388.9 | 81% | died |
+| 4 | 6155 | 6218.0 | -27.2 | 5985.4 | 75% | died |
+| 5 | 6106 | 6175.1 | -26.2 | 5886.9 | 77% | died |
+| 6 | 6090 | 6120.5 | -2.9 | 5294.1 | 79% | died |
+| 7 | 6030 | 6190.5 | -0.7 | 6645.6 | 80% | died |
+| 8 | 6004 | 5933.2 | -18.7 | 4404.9 | 83% | died |
+| 9 | 6001 | 6078.4 | -14.7 | 6050.9 | 83% | died |
+| 10 | 5995 | 5961.0 | -31.3 | 4832.3 | 76% | died |
+
+## generation 105 — world seed 105
+max age 5792 (no cap) · mean 404 · at cap 0 (0.0%) · best net E 5899.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 5792 ticks; gained 5899.1 energy, ended with -0.9, travelled 5711.6 units, moving 84% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 5792 | 5899.1 | -0.9 | 5711.6 | 84% | died |
+| 2 | 4481 | 4479.6 | -0.1 | 4377.8 | 83% | died |
+| 3 | 4428 | 4526.6 | -0.8 | 5690.7 | 86% | died |
+| 4 | 4336 | 4245.3 | -0.7 | 3246.7 | 82% | died |
+| 5 | 4293 | 4224.1 | -33.3 | 3661.9 | 79% | died |
+| 6 | 4277 | 4286.9 | -0.5 | 4548.2 | 85% | died |
+| 7 | 4202 | 4121.3 | -0.3 | 2937.3 | 49% | died |
+| 8 | 4189 | 4167.8 | -13.9 | 4557.7 | 89% | died |
+| 9 | 4183 | 4175.3 | -0.0 | 4484.2 | 85% | died |
+| 10 | 4179 | 4161.8 | -0.5 | 3947.3 | 80% | died |
+
+## generation 108 — world seed 108
+max age 7829 (no cap) · mean 385 · at cap 0 (0.0%) · best net E 8034.0
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 7829 ticks; gained 8034.0 energy, ended with -0.4, travelled 7260.2 units, moving 76% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7829 | 8034.0 | -0.4 | 7260.2 | 76% | died |
+| 2 | 7809 | 8016.0 | -0.8 | 7567.7 | 84% | died |
+| 3 | 5985 | 6089.3 | -0.0 | 5770.6 | 81% | died |
+| 4 | 5900 | 5993.3 | -1.3 | 5503.7 | 85% | died |
+| 5 | 5885 | 5951.8 | -1.2 | 5389.1 | 78% | died |
+| 6 | 5863 | 5983.7 | -26.9 | 5938.4 | 79% | died |
+| 7 | 5768 | 5880.0 | -2.7 | 5950.0 | 81% | died |
+| 8 | 5753 | 5759.2 | -0.3 | 4636.2 | 76% | died |
+| 9 | 5520 | 5539.6 | -1.5 | 4898.9 | 79% | died |
+| 10 | 4466 | 4493.5 | -0.3 | 4654.1 | 84% | died |
+
+## generation 111 — world seed 111
+max age 8366 (no cap) · mean 367 · at cap 0 (0.0%) · best net E 8465.2
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 8366 ticks; gained 8465.2 energy, ended with -1.2, travelled 6709.9 units, moving 85% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 8366 | 8465.2 | -1.2 | 6709.9 | 85% | died |
+| 2 | 6023 | 6022.6 | -0.5 | 4602.2 | 78% | died |
+| 3 | 6014 | 6009.0 | -1.1 | 4598.1 | 76% | died |
+| 4 | 5961 | 6021.7 | -1.3 | 5453.6 | 84% | died |
+| 5 | 5954 | 6009.1 | -0.1 | 5026.7 | 85% | died |
+| 6 | 5936 | 6010.8 | -24.3 | 5896.0 | 82% | died |
+| 7 | 5911 | 5980.7 | -15.3 | 5825.3 | 80% | died |
+| 8 | 5852 | 5752.9 | -5.3 | 3686.4 | 81% | died |
+| 9 | 5843 | 5879.1 | -0.3 | 4912.5 | 81% | died |
+| 10 | 5775 | 5680.0 | -1.1 | 3891.0 | 84% | died |
+
+## generation 114 — world seed 114
+max age 6349 (no cap) · mean 538 · at cap 0 (0.0%) · best net E 6456.4
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 6349 ticks; gained 6456.4 energy, ended with -0.8, travelled 5985.2 units, moving 85% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6349 | 6456.4 | -0.8 | 5985.2 | 85% | died |
+| 2 | 6298 | 6404.4 | -0.2 | 5723.6 | 75% | died |
+| 3 | 6298 | 6349.1 | -0.6 | 5420.5 | 83% | died |
+| 4 | 6254 | 6258.8 | -0.1 | 4916.2 | 84% | died |
+| 5 | 6131 | 6313.1 | -0.9 | 6826.1 | 89% | died |
+| 6 | 6107 | 6154.8 | -37.1 | 5752.6 | 77% | died |
+| 7 | 6038 | 6197.3 | -0.3 | 6508.8 | 87% | died |
+| 8 | 5473 | 5735.7 | -0.4 | 8010.0 | 93% | died |
+| 9 | 4378 | 4503.3 | -0.9 | 6116.1 | 92% | died |
+| 10 | 3967 | 4082.6 | -0.4 | 5570.8 | 88% | died |
+
+## generation 117 — world seed 117
+max age 9234 (no cap) · mean 370 · at cap 0 (0.0%) · best net E 9283.1
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 9234 ticks; gained 9283.1 energy, ended with -1.2, travelled 5804.5 units, moving 85% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 9234 | 9283.1 | -1.2 | 5804.5 | 85% | died |
+| 2 | 7211 | 7646.0 | -1.0 | 9829.5 | 88% | died |
+| 3 | 6973 | 7309.4 | -36.4 | 8661.4 | 83% | died |
+| 4 | 5725 | 5883.6 | -0.1 | 6503.8 | 88% | died |
+| 5 | 5325 | 5222.6 | -0.7 | 2921.8 | 49% | died |
+| 6 | 5263 | 5401.8 | -0.4 | 6052.6 | 76% | died |
+| 7 | 5220 | 5064.0 | -25.1 | 2789.0 | 62% | died |
+| 8 | 4313 | 4294.2 | -1.2 | 4013.7 | 77% | died |
+| 9 | 4311 | 4274.4 | -0.3 | 3869.9 | 82% | died |
+| 10 | 4297 | 4272.9 | -23.3 | 4384.8 | 87% | died |
+
+## generation 120 — world seed 120
+max age 6378 (no cap) · mean 311 · at cap 0 (0.0%) · best net E 6519.8
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 6378 ticks; gained 6519.8 energy, ended with -0.4, travelled 6303.0 units, moving 81% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 6378 | 6519.8 | -0.4 | 6303.0 | 81% | died |
+| 2 | 6371 | 6483.7 | -13.0 | 6215.3 | 79% | died |
+| 3 | 4676 | 4694.4 | -1.1 | 4435.1 | 70% | died |
+| 4 | 4672 | 4783.9 | -1.2 | 5603.8 | 82% | died |
+| 5 | 4660 | 4792.5 | -37.5 | 6534.9 | 88% | died |
+| 6 | 4635 | 4686.7 | -1.0 | 5051.3 | 79% | died |
+| 7 | 4580 | 4534.5 | -0.1 | 3868.5 | 73% | died |
+| 8 | 4539 | 4689.5 | -0.7 | 6287.1 | 87% | died |
+| 9 | 4413 | 4401.8 | -20.8 | 4570.8 | 79% | died |
+| 10 | 4341 | 4305.5 | -19.6 | 4309.6 | 81% | died |
+
+## generation 123 — world seed 123
+max age 7806 (no cap) · mean 404 · at cap 0 (0.0%) · best net E 7997.9
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 7806 ticks; gained 7997.9 energy, ended with -0.1, travelled 7502.6 units, moving 79% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 7806 | 7997.9 | -0.1 | 7502.6 | 79% | died |
+| 2 | 5873 | 5968.8 | -0.5 | 5905.2 | 90% | died |
+| 3 | 5659 | 5679.2 | -31.0 | 5567.6 | 88% | died |
+| 4 | 4862 | 4912.8 | -8.7 | 5272.5 | 81% | died |
+| 5 | 4667 | 4703.2 | -0.3 | 5193.8 | 86% | died |
+| 6 | 4655 | 4687.0 | -1.3 | 4407.8 | 79% | died |
+| 7 | 4642 | 4574.5 | -20.2 | 3639.5 | 69% | died |
+| 8 | 4620 | 4706.8 | -0.7 | 5593.3 | 87% | died |
+| 9 | 4619 | 4611.6 | -0.9 | 4602.1 | 84% | died |
+| 10 | 4565 | 4551.7 | -0.3 | 4470.3 | 81% | died |
+
+## generation 126 — world seed 126
+max age 8255 (no cap) · mean 557 · at cap 0 (0.0%) · best net E 8538.6
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: died at 8255 ticks; gained 8538.6 energy, ended with -1.2, travelled 8013.9 units, moving 82% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 8255 | 8538.6 | -1.2 | 8013.9 | 82% | died |
+| 2 | 6646 | 6620.7 | -1.0 | 4195.4 | 88% | died |
+| 3 | 6486 | 6858.6 | -1.2 | 9165.4 | 87% | died |
+| 4 | 6463 | 6481.1 | -1.1 | 4749.4 | 79% | died |
+| 5 | 6458 | 6459.1 | -27.1 | 4983.7 | 76% | died |
+| 6 | 6332 | 6151.9 | -12.7 | 2590.8 | 81% | died |
+| 7 | 6301 | 6203.7 | -0.1 | 3373.4 | 84% | died |
+| 8 | 6276 | 6200.5 | -0.5 | 3346.4 | 73% | died |
+| 9 | 6221 | 6218.2 | -0.1 | 4455.9 | 81% | died |
+| 10 | 6154 | 6149.7 | -0.0 | 4393.4 | 83% | died |
+
+## generation 129 — world seed 129
+max age 10000 (cap) · mean 353 · at cap 1 (0.0%) · best net E 10435.5
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: reached the cap at 10000 ticks; gained 10435.5 energy, ended with 447.7, travelled 4686.0 units, moving 59% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 10435.5 | 447.7 | 4686.0 | 59% | cap |
+| 2 | 9967 | 9918.3 | -25.3 | 4518.3 | 57% | died |
+| 3 | 8900 | 8967.7 | -0.2 | 6061.5 | 73% | died |
+| 4 | 6616 | 6548.4 | -37.9 | 3892.7 | 60% | died |
+| 5 | 6600 | 6805.2 | -1.4 | 6872.8 | 81% | died |
+| 6 | 6462 | 6720.6 | -0.9 | 7829.0 | 85% | died |
+| 7 | 6429 | 6385.6 | -0.8 | 3885.2 | 79% | died |
+| 8 | 6384 | 6314.3 | -0.9 | 3546.2 | 85% | died |
+| 9 | 6359 | 6157.0 | -34.8 | 2134.1 | 69% | died |
+| 10 | 6300 | 6220.1 | -19.2 | 3679.4 | 63% | died |
+
+## generation 132 — world seed 132
+max age 10000 (cap) · mean 955 · at cap 1 (0.0%) · best net E 11173.8
+all-time best: generation 70 (world seed 70), age 10000 (cap), gained 11292.9, final E 999.0
+
+Best: reached the cap at 10000 ticks; gained 11173.8 energy, ended with 992.8, travelled 7811.3 units, moving 78% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 11173.8 | 992.8 | 7811.3 | 78% | cap |
+| 2 | 8935 | 9154.2 | -29.9 | 8620.6 | 86% | died |
+| 3 | 8871 | 8996.2 | -13.8 | 7060.0 | 83% | died |
+| 4 | 8800 | 8976.3 | -0.6 | 7507.8 | 87% | died |
+| 5 | 8671 | 8905.5 | -0.0 | 7747.0 | 85% | died |
+| 6 | 8584 | 8741.2 | -0.1 | 7113.2 | 80% | died |
+| 7 | 8371 | 8398.7 | -28.7 | 5931.1 | 75% | died |
+| 8 | 8369 | 8299.2 | -26.9 | 4627.1 | 78% | died |
+| 9 | 7177 | 7281.3 | -0.7 | 6356.3 | 82% | died |
+| 10 | 7048 | 7104.4 | -38.1 | 6228.8 | 81% | died |
+
+## generation 135 — world seed 135
+max age 10000 (cap) · mean 486 · at cap 2 (0.0%) · best net E 11319.7
+all-time best: generation 135 (world seed 135), age 10000 (cap), gained 11319.7, final E 999.0
+genome checkpoint: records/genomes/best_run6_seed0_gen0135.toml
+
+Best: reached the cap at 10000 ticks; gained 11319.7 energy, ended with 999.0, travelled 8842.1 units, moving 82% of ticks.
+
+| rank | age | gained | final E | distance | moving | outcome |
+|-----:|----:|-------:|--------:|---------:|-------:|---------|
+| 1 | 10000 | 11319.7 | 999.0 | 8842.1 | 82% | cap |
+| 2 | 10000 | 11253.0 | 999.0 | 8288.2 | 85% | cap |
+| 3 | 9512 | 9714.0 | -0.9 | 7601.7 | 70% | died |
+| 4 | 9054 | 9257.6 | -14.9 | 8006.1 | 75% | died |
+| 5 | 8847 | 8885.8 | -25.0 | 5119.5 | 68% | died |
+| 6 | 7014 | 7114.8 | -34.5 | 6347.8 | 81% | died |
+| 7 | 6913 | 7000.1 | -21.4 | 5725.7 | 77% | died |
+| 8 | 6795 | 6912.8 | -1.1 | 5716.7 | 86% | died |
+| 9 | 6748 | 6729.6 | -22.8 | 4376.6 | 83% | died |
+| 10 | 6686 | 6582.5 | -0.9 | 3137.5 | 73% | died |
+
